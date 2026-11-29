@@ -79,19 +79,19 @@ function renderProgress() {
   $("#lgDay").textContent = d == null ? "עוד לא התחלת" : d <= 30 ? `יום ${d} מתוך 30` : `יום ${d}. עברו 30, ממשיכים`;
   const nx = nextTask();
   $("#lgLine").textContent = n === 0
-    ? "עוד לא סימנת משימה. זה בסדר, יום 1 מחכה."
+    ? "עוד לא סימנת כלום. יום 1 לא הולך לשום מקום."
     : n === 30 ? "סימנת את כל 30 המשימות."
     : `סימנת ${n} משימות. הבאה בתור: יום ${nx.n}, ${nx.title}.`;
-  $("#lgNote").textContent = n === 30 ? "סיימת את 30 הימים. זאת התחלה, לא סוף."
-    : n >= 21 ? "אתה עמוק בדרך. תן לעצמך קרדיט."
-    : n >= 14 ? "אתה באמצע הדרך. תמשיך בקצב שלך."
-    : n >= 1 ? "כל הכבוד. כבר התחלת לבחור בעצמך."
-    : "כל צעד נחשב. גם צעד קטן.";
+  $("#lgNote").textContent = n === 30 ? "30 מתוך 30. עכשיו מגיע החלק האמיתי: להמשיך בלי ספירה."
+    : n >= 21 ? "נשארו פחות מעשרה ימים. לא עוצרים דווקא עכשיו."
+    : n >= 14 ? "אמצע הדרך. בדיוק פה רוב האנשים מוצאים סיבה מצוינת להפסיק. אל תמצא."
+    : n >= 1 ? "התחלת. זה כבר יותר ממה שרוב האנשים עושים עם כוונות טובות."
+    : "משימה אחת ביום. אף אחד לא מבקש יותר.";
   $$("#ticks li").forEach((li, i) => li.classList.toggle("is-done", done.has(i)));
 
   const cta = $("#heroCta");
   if (n === 30) { cta.textContent = "לסיכום של יום 30"; cta.href = "#finish"; }
-  else if (n === 0) { cta.textContent = "מתחילים: יום 1, הצהרת כוונות"; cta.href = "#day-1"; }
+  else if (n === 0) { cta.textContent = "מתחילים. יום 1: למה בכלל התחלת"; cta.href = "#day-1"; }
   else { cta.textContent = `ממשיכים: יום ${nx.n}, ${nx.title}`; cta.href = `#day-${nx.n}`; }
 
   for (const w of weeks) {
@@ -126,7 +126,7 @@ function setDone(i, value) {
     }
   }
   renderProgress();
-  saved(ok, value ? `יום ${i + 1} סומן. +${XP_PER_TASK} XP` : `הסימון של יום ${i + 1} בוטל`);
+  saved(ok, value ? `יום ${i + 1} בוצע. +${XP_PER_TASK} XP` : `הסימון של יום ${i + 1} בוטל`);
 }
 
 /* ---------- weeks ---------- */
@@ -186,7 +186,7 @@ function buildWeeks() {
   const root = $("#weeks");
   const nav = h("nav", { class: "wnav", "aria-label": "ארבעת השבועות" },
     h("h2", { class: "wnav__title", text: "30 משימות. יום אחד בכל פעם." }),
-    h("p", { class: "wnav__lead", text: "כל משימה כוללת מטרה, הוראות, זמן משוער וסימן לכך שבאמת עשית אותה. נגיעה בשורה פותחת את הפירוט, העיגול מסמן שעשית." }),
+    h("p", { class: "wnav__lead", text: "בכל משימה: מטרה, הוראות, זמן משוער וסימן שאומר שבאמת עשית אותה. נגיעה בשורה פותחת את הפירוט, והעיגול מסמן שעשית." }),
     h("ol", { class: "wnav__list" }, weeks.map((w) =>
       h("li", {}, h("a", { href: `#week-${w.n}` },
         h("span", { class: "wnav__n num", text: String(w.n) }),
@@ -262,7 +262,7 @@ function renderEntries() {
   const ol = $("#entries");
   ol.replaceChildren();
   if (!all.length) {
-    ol.append(h("li", { class: "entries__empty", text: "עדיין אין רשומות. אפשר להתחיל מתי שרוצים." }));
+    ol.append(h("li", { class: "entries__empty", text: "היומן ריק. הדף הלבן לא נושך." }));
     return;
   }
   if (!list.length) {
@@ -341,7 +341,7 @@ function bindJournal() {
   $("#composer").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const text = $("#jText").value.trim();
-    if (!text) { toast("תכתוב כמה מילים לפני השמירה."); $("#jText").focus(); return; }
+    if (!text) { toast("יש פה דף ריק. תכתוב משהו."); $("#jText").focus(); return; }
     let ok;
     if (editingId) { ok = store.updateEntry(editingId, { text, mood }); saved(ok, "השינויים נשמרו."); cancelEdit(); }
     else { ok = store.addEntry({ title: prompts[promptIndex].q, text, mood }); saved(ok, "נשמר ביומן, רק במכשיר הזה."); $("#jText").value = ""; setMood(""); }
@@ -416,8 +416,8 @@ function renderHabits() {
 
   // Streak counts back from today, or from yesterday if today is still empty: an unfinished day isn't a broken streak.
   const s = streakEnding(map, (map[today] || []).length ? today : addDays(today, -1));
-  $("#hStreak").textContent = s === 0 ? "עוד אין רצף. יום אחד עם סימון אחד מתחיל אותו."
-    : s === 1 ? "רצף של יום אחד. ככה מתחילים."
+  $("#hStreak").textContent = s === 0 ? "אין רצף עדיין. סימון אחד מתחיל אותו."
+    : s === 1 ? "יום אחד ברצף. כל רצף התחיל ככה."
     : `רצף של ${s} ימים עם לפחות הרגל אחד.`;
 
   const cols = [];
@@ -435,7 +435,7 @@ function renderHabits() {
   const top = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
   $("#hSum").textContent = total
     ? `השבוע: ${total} סימונים. הכי יציב: ${habits.find((x) => x.id === top[0]).label} (${top[1]} מתוך 7).`
-    : "השבוע עוד ריק. לא נורא, היום הוא יום טוב להתחיל.";
+    : "השבוע עוד ריק. הוא לא נעלב. היום זה יום טוב להתחיל.";
 }
 function toggleHabit(id) {
   const map = store.habits();
@@ -512,7 +512,7 @@ function bindFinish() {
     e.preventDefault();
     const a = store.setReview($("#fChanged").value);
     const b = store.setFinish({ takeaway: $("#fTake").value, commitment: $("#fCommit").value });
-    saved(a && b, "סיכום המסע נשמר במכשיר הזה.");
+    saved(a && b, "הסיכום נשמר במכשיר הזה.");
   });
   renderTally();
 }

@@ -128,7 +128,7 @@ const thread = $("#thread");
 
 function emptyState() {
   return h("div", { class: "empty" },
-    h("p", { class: "empty__big", text: "שאל על נפש, גוף ומוח. התשובות מבוססות על מחקרים אמיתיים, עם קישור לכל מקור." }),
+    h("p", { class: "empty__big", text: "שאל על נפש, גוף ומוח. התשובות מבוססות על מחקרים אמיתיים, עם קישור לכל מקור. בלי ״מחקרים מראים״ מהאוויר." }),
     h("p", { class: "empty__small", text: "בכל שאלה אני מחפש ב־Europe PMC וב־PubMed, מעדיף סקירות ומטא־אנליזות, ומסמן מה מוכח, מה ראשוני ומה השערה. אם לא נמצא מספיק, אגיד את זה." }),
     h("ul", { class: "starters" }, STARTERS.map((q) => h("li", {}, h("button", { type: "button", class: "starter", onclick: () => ask(q) }, q)))),
     h("p", { class: "empty__note", text: "לא אבחנה ולא תחליף לרופא או למטפל. השאלות נשלחות לשירות ה־AI ולמאגרי המחקר. היומן והמשימות באתר לא נשלחים לשום מקום." }));
@@ -197,7 +197,7 @@ function pending() {
 }
 
 function errorBubble(err, retry) {
-  const kids = [h("p", { text: err.message || "משהו השתבש." })];
+  const kids = [h("p", { text: err.message || "משהו השתבש. לא אצלך." })];
   if (err.code === "no_provider") kids.push(h("a", { class: "chip", href: "#settings" }, "איך מחברים את ה־AI"));
   if (err.code === "access") kids.push(h("a", { class: "chip", href: "#settings" }, "להזנת קוד כניסה"));
   if (["ai_down", "sources_down", "offline", "unknown", "quota"].includes(err.code)) kids.push(h("button", { type: "button", class: "chip", onclick: retry }, "נסה שוב"));
@@ -341,7 +341,7 @@ function bindResearch() {
     e.preventDefault();
     let q = $("#rQ").value.trim(); if (!q) return;
     const out = $("#rOut");
-    out.replaceChildren(h("div", { class: "loading", text: "מחפש..." }));
+    out.replaceChildren(h("div", { class: "loading", text: "מחפש בין מיליוני מאמרים..." }));
     let note = null;
     try {
       if (hasHebrew(q)) {
@@ -387,7 +387,7 @@ function renderSaved() {
         const b = e.currentTarget;
         if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "בטוח?"; return; }
         store.set(CKEY, convos().filter((x) => x.id !== c.id)); renderSaved();
-      } }, "מחק"))) : [h("li", { class: "hint", text: list.length ? "אין שיחה שמתאימה לחיפוש." : "עוד אין שיחות שמורות." })]));
+      } }, "מחק"))) : [h("li", { class: "hint", text: list.length ? "אין שיחה שמתאימה לחיפוש." : "אין עדיין שיחות. תשאל משהו." })]));
   };
   filter.addEventListener("input", draw);
   out.replaceChildren(filter, ul,
