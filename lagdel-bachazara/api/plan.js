@@ -29,6 +29,7 @@ export default async function handler(req, res) {
     };
     send(res, 200, { plan, risk: quickRisk !== "none" ? quickRisk : modelRisk, provider: out.provider, model: out.model });
   } catch (e) {
+    console.error("[%s] provider error:", "api/plan.js", e.provider, e.status, String(e.message).slice(0, 300));
     if (e.code === "no_provider") return fail(res, 503, "no_provider", "No AI provider is configured on the server.");
     if (e.status === 429) return fail(res, 429, "quota", "The free AI quota is used up for now. Try again later.");
     // Planner down: still return the safety screen so the client can show help.
