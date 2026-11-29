@@ -14,3 +14,34 @@ Nothing is sent anywhere. No analytics, no backend, no API keys.
 Photos: Unsplash (Unsplash License), saved locally as WebP 800/1600w. Fonts: Heebo, Cormorant Garamond (OFL, licences in `fonts/`).
 
 Local preview: `python3 -m http.server` in this folder.
+
+## גוף ונפש: research assistant (`/mind/`, added 2026-11-29)
+
+Educational Q&A on psychology, biology, medicine and neuroscience, grounded in real literature.
+
+**Flow per question** (client orchestrates, so each step is visible to the user):
+1. `POST /api/plan` - AI classifies the question, writes 1-3 English search queries, flags risk. A regex screen (`server/safety.js`) runs first and does not depend on the AI.
+2. `GET /api/search` - Europe PMC (title+abstract, two passes: default order + most cited), PubMed E-utilities as fallback. Scored by study type (guideline > meta-analysis > systematic review > RCT > review), citations, recency. CDN-cached 24h.
+3. `GET /api/topic` - MedlinePlus health topic summary (en/es).
+4. `POST /api/answer` - AI writes the answer from the retrieved abstracts only, with fixed evidence-level headings. Citation numbers that point to nothing are stripped on the server. Source cards are built from API metadata, never from model text.
+
+`/api/status` reports which providers are configured (names only).
+
+**AI providers** (`server/providers.js`, all OpenAI-compatible, tried in order):
+| Env var | Provider | Notes |
+|---|---|---|
+| `GROQ_API_KEY` (+ optional `GROQ_MODEL`, default `openai/gpt-oss-120b`) | Groq free tier | No retention by default, no training on API data (Groq docs). Free-tier limits are per model; check console.groq.com/settings/limits |
+| `OPENROUTER_API_KEY` (+ `OPENROUTER_MODEL`) | OpenRouter `:free` models | 50 requests/day free; privacy depends on the upstream provider |
+| `LLM_BASE_URL` + `LLM_MODEL` (+ `LLM_API_KEY`) | Any OpenAI-compatible server | e.g. a local Ollama/LM Studio exposed via tunnel |
+
+Gemini free tier was rejected: Google's terms allow human review of free-tier prompts and ask not to send sensitive data.
+
+**Other env vars**: `ACCESS_CODE` (recommended; AI routes require it in `x-access-code`), `NCBI_API_KEY` (optional, raises PubMed limit from 3 to 10 req/s).
+
+**Free limits**: Europe PMC no key; PubMed 3 req/s; MedlinePlus 85 req/min/IP; Vercel Hobby ~1M function invocations/month (paused, not billed, if exceeded).
+
+**Privacy**: questions go to the AI provider and search terms to the literature APIs. Conversations are saved only in the browser and only after the user opts in. Nothing else on the site is sent anywhere.
+
+**Known limits**: abstracts only (no full text); rate limiting is per serverless instance (best effort); free AI models write weaker Hebrew than paid ones; ICD-11 not integrated (needs WHO registration).
+
+Local dev: `NODE_USE_ENV_PROXY=1 node scripts/dev.mjs` (set the env vars above in the shell).

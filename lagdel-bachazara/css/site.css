@@ -492,6 +492,13 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .finish__form textarea:focus { outline: none; border-color: var(--bronze); }
 .finish__form .btn { margin-top: 16px; }
 
+/* ---------- research assistant teaser ---------- */
+.lab { max-width: 760px; margin: 0 auto; padding: 72px var(--gutter) 64px; display: grid; gap: 16px; justify-items: start; }
+.lab h2 { font-size: clamp(1.9rem, 8vw, 3rem); font-weight: 800; letter-spacing: -0.015em; max-width: 18ch; }
+.lab p { color: var(--mute); max-width: 52ch; }
+.lab .btn { margin-top: 8px; }
+.lab__note { font-size: 0.8125rem; }
+
 /* ---------- footer, floating ---------- */
 .foot { border-top: 1px solid var(--line); padding: 48px var(--gutter) calc(48px + env(safe-area-inset-bottom)); max-width: var(--wrap); margin: 0 auto; display: grid; gap: 14px; justify-items: start; }
 .foot__line { font-size: 1.1875rem; max-width: 34ch; }

@@ -1,0 +1,6 @@
+{
+  "name": "lagdel-bachazara",
+  "private": true,
+  "type": "module",
+  "description": "Static site + Vercel functions. No dependencies, no build step."
+}
