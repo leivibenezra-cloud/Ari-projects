@@ -31,6 +31,7 @@ Educational Q&A on psychology, biology, medicine and neuroscience, grounded in r
 | Env var | Provider | Notes |
 |---|---|---|
 | `GROQ_API_KEY` (+ optional `GROQ_MODEL`, default `openai/gpt-oss-120b`) | Groq free tier | No retention by default, no training on API data (Groq docs). Free-tier limits are per model; check console.groq.com/settings/limits |
+| `GITHUB_MODELS_TOKEN` (+ optional `GITHUB_MODEL`, default `openai/gpt-4.1-mini`) | GitHub Models free tier | Fine-grained token with Models: read. Per-model daily limits (see the model catalog) |
 | `OPENROUTER_API_KEY` (+ `OPENROUTER_MODEL`) | OpenRouter `:free` models | 50 requests/day free; privacy depends on the upstream provider |
 | `LLM_BASE_URL` + `LLM_MODEL` (+ `LLM_API_KEY`) | Any OpenAI-compatible server | e.g. a local Ollama/LM Studio exposed via tunnel |
 

@@ -9,6 +9,11 @@ function list() {
     name: "Groq", base: "https://api.groq.com/openai/v1", key: env.GROQ_API_KEY,
     model: env.GROQ_MODEL || "openai/gpt-oss-120b", reasoning: true,
   });
+  // GitHub Models: free tier for personal GitHub accounts (fine-grained token with "Models: read").
+  if (env.GITHUB_MODELS_TOKEN) out.push({
+    name: "GitHub Models", base: "https://models.github.ai/inference", key: env.GITHUB_MODELS_TOKEN,
+    model: env.GITHUB_MODEL || "openai/gpt-4.1-mini",
+  });
   if (env.OPENROUTER_API_KEY) out.push({
     name: "OpenRouter", base: "https://openrouter.ai/api/v1", key: env.OPENROUTER_API_KEY,
     model: env.OPENROUTER_MODEL || "openai/gpt-oss-120b:free",

@@ -439,13 +439,17 @@ async function renderSettings() {
     !ai.length || !serverStatus.accessCode ? setupGuide(!ai.length, !serverStatus.accessCode) : null);
 }
 function setupGuide(needAi, needCode) {
+  const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, h("bdi", { text }));
   return h("div", { class: "guide" },
-    h("h3", { text: "איך מחברים (חינם, בערך 5 דקות, מהטלפון)" }),
+    h("h3", { text: "איך מחברים (חינם, מהטלפון)" }),
     h("ol", {},
-      needAi ? h("li", {}, "נכנסים ל־", h("a", { href: "https://console.groq.com/keys", target: "_blank", rel: "noopener" }, h("bdi", { text: "console.groq.com/keys" })), ", נרשמים עם גוגל, ולוחצים Create API Key. מעתיקים את המפתח (מתחיל ב־", h("bdi", { text: "gsk_" }), ").") : null,
-      h("li", {}, "נכנסים ל־", h("a", { href: "https://vercel.com/dashboard", target: "_blank", rel: "noopener" }, "Vercel"), " ← הפרויקט ", h("bdi", { text: "lagdel-bachazara" }), " ← Settings ← Environment Variables."),
-      needAi ? h("li", {}, "מוסיפים משתנה בשם ", h("code", { text: "GROQ_API_KEY" }), " ומדביקים בו את המפתח.") : null,
-      needCode ? h("li", {}, "מוסיפים משתנה בשם ", h("code", { text: "ACCESS_CODE" }), " עם קוד שרק אתה יודע, ומזינים את אותו קוד כאן למעלה.") : null,
+      needAi ? h("li", {}, "יוצרים מפתח חינמי באחד מהשירותים (מספיק אחד):",
+        h("ul", {},
+          h("li", {}, h("b", { text: "GitHub Models" }), " (מומלץ, כבר יש לך חשבון): ", link("https://github.com/settings/personal-access-tokens/new", "github.com/settings/personal-access-tokens/new"), ". נותנים שם, ב־Permissions בוחרים ", h("bdi", { text: "Models: Read-only" }), ", ולוחצים Generate. שם המשתנה: ", h("code", { text: "GITHUB_MODELS_TOKEN" })),
+          h("li", {}, h("b", { text: "Groq" }), " (עם q, לא Grok): ", link("https://console.groq.com/keys", "console.groq.com/keys"), ". שם המשתנה: ", h("code", { text: "GROQ_API_KEY" })),
+          h("li", {}, h("b", { text: "OpenRouter" }), " (50 שאלות ביום): ", link("https://openrouter.ai/settings/keys", "openrouter.ai/settings/keys"), ". שם המשתנה: ", h("code", { text: "OPENROUTER_API_KEY" })))) : null,
+      h("li", {}, "נכנסים ל־", h("a", { href: "https://vercel.com/dashboard", target: "_blank", rel: "noopener" }, "Vercel"), " ← הפרויקט ", h("bdi", { text: "lagdel-bachazara" }), " ← Settings ← Environment Variables, ומוסיפים את המשתנה עם המפתח."),
+      needCode ? h("li", {}, "מוסיפים גם משתנה בשם ", h("code", { text: "ACCESS_CODE" }), " עם קוד שרק אתה יודע, ומזינים את אותו קוד כאן למעלה.") : null,
       h("li", { text: "שומרים, ומבקשים ממני לפרסם מחדש (או לוחצים Redeploy ב־Vercel)." })));
 }
 
