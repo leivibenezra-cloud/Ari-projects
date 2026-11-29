@@ -9,7 +9,7 @@ Static site, no build step: `index.html`, `css/site.css`, `js/*.js` (ES modules)
 - `js/store.js` - localStorage only. Keeps the original keys (`mission30_tasks_v3`, `mission30_journal_v1`, `mission30_review`) so old progress carries over; migrates `mission30_habits` into `mission30_habits_v2` (per date).
 - `js/app.js` - rendering and interactions.
 
-Nothing is sent anywhere. No analytics, no backend, no API keys.
+The 30-day program (tasks, journal, habits) sends nothing anywhere: no analytics, no accounts. The only server code is the research assistant below.
 
 Photos: Unsplash (Unsplash License), saved locally as WebP 800/1600w. Fonts: Heebo, Cormorant Garamond (OFL, licences in `fonts/`).
 
