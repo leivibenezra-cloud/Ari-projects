@@ -10,8 +10,9 @@ function list() {
     model: env.GROQ_MODEL || "openai/gpt-oss-120b", reasoning: true,
   });
   // GitHub Models: free tier for personal GitHub accounts (fine-grained token with "Models: read").
-  if (env.GITHUB_MODELS_TOKEN) out.push({
-    name: "GitHub Models", base: "https://models.github.ai/inference", key: env.GITHUB_MODELS_TOKEN,
+  const ghKey = env.GITHUB_MODELS_TOKEN || env.GITHUB_MODELS_KEY; // either name works
+  if (ghKey) out.push({
+    name: "GitHub Models", base: "https://models.github.ai/inference", key: ghKey,
     model: env.GITHUB_MODEL || "openai/gpt-4.1-mini",
   });
   if (env.OPENROUTER_API_KEY) out.push({
