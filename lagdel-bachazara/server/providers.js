@@ -12,7 +12,7 @@ function list() {
   // OpenRouter free models. OPENROUTER_MODEL may list several, comma-separated; OpenRouter
   // falls back to the next one when a model is busy or gone. Free-model lists change often.
   if (env.OPENROUTER_API_KEY) {
-    const models = (env.OPENROUTER_MODEL || "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free")
+    const models = (env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free,baidu/ernie-5.5-flash-preview:free")
       .split(",").map((m) => m.trim()).filter(Boolean);
     out.push({
       name: "OpenRouter", base: "https://openrouter.ai/api/v1", key: env.OPENROUTER_API_KEY,
