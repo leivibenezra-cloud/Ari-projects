@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       return ok ? m : "";
     });
     const cited = [...new Set([...answer.matchAll(/\[(\d{1,2})\]/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-    send(res, 200, { answer, cited, invalidCitationsRemoved: invalid, lang, mode, provider: out.provider, model: out.model });
+    send(res, 200, { answer, cited, invalidCitationsRemoved: invalid, lang, mode, provider: out.provider, model: out.model, truncated: Boolean(out.truncated) });
   } catch (e) {
     console.error("[%s] provider error:", "api/answer.js", e.provider, e.status, String(e.message).slice(0, 300));
     if (e.code === "no_provider") return fail(res, 503, "no_provider", "No AI provider is configured on the server.");
