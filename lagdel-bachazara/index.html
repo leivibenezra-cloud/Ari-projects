@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>מבצע: לגדל בחזרה את הזין - 30 ימים של חזרה לעצמך</title>
+<meta name="description" content="תוכנית אישית של 30 יום: ביטחון עצמי, גבולות, גוף, חברים וכיוון. יומן, מעקב הרגלים וערכה לימים קשים. הכול נשמר רק במכשיר שלך.">
+<link rel="preload" href="fonts/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/hero-1600.webp" imagesrcset="img/hero-800.webp 800w, img/hero-1600.webp 1600w, img/hero-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M6 23 13 12l4 6 3-4 6 9z' fill='%23B58B55'/%3E%3C/svg%3E">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#weeks">דילוג למשימות</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="bar" id="bar">
+  <a class="bar__brand" href="#top">לגדל בחזרה</a>
+  <span class="bar__count num" id="barCount" aria-label="משימות שהושלמו">0/30</span>
+  <button class="bar__menu" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg aria-hidden="true"><use href="#i-menu"/></svg><span>תפריט</span></button>
+</header>
+
+<nav class="menu" id="menu" aria-label="ניווט" hidden>
+  <div class="menu__inner">
+    <button class="menu__close" id="menuClose"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr">סגירה</span></button>
+    <ol class="menu__weeks" id="menuWeeks"></ol>
+    <ul class="menu__rest">
+      <li><a href="#progress">איפה אני עומד</a></li>
+      <li><a href="#journal">היומן</a></li>
+      <li><a href="#habits">הרגלים</a></li>
+      <li><a href="#help">ערכה ליום קשה</a></li>
+      <li><a href="#finish">יום 30</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+
+<section class="hero" aria-labelledby="heroTitle">
+  <picture class="hero__img">
+    <img src="img/hero-1600.webp" srcset="img/hero-800.webp 800w, img/hero-1600.webp 1600w, img/hero-2400.webp 2400w" sizes="100vw" width="800" height="533" alt="גבר עומד על סלע מול רכס הרים בערפל של בוקר" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="hero__body">
+    <h1 class="hero__title" id="heroTitle"><span class="hero__op">מבצע:</span> <span class="hero__l1">לגדל בחזרה</span> <span class="hero__l2">את הזין</span></h1>
+    <p class="hero__lead"><strong>לא להפוך למישהו אחר. לחזור להיות הבן אדם שאתה אוהב להיות.</strong></p>
+    <p class="hero__text">30 ימים של ביטחון עצמי, גבולות, גוף חזק, לב פתוח וראש צלול. בלי משחקים, בלי השפלות ובלי לנסות לשנות את מי שאתה.</p>
+    <div class="hero__act">
+      <a class="btn btn--light" id="heroCta" href="#day-1">מתחילים: יום 1, הצהרת כוונות</a>
+      <p class="hero__meta"><span class="num">30</span> ימים · משימה אחת ביום · בין <span class="num">5</span> ל־<span class="num">60</span> דקות</p>
+    </div>
+  </div>
+</section>
+
+<section class="intro" aria-label="על התוכנית">
+  <p class="intro__big">המשימה היא לא למחוק את העבר. היא לבנות עתיד שבו אתה לא מוותר על עצמך כדי שמישהו יישאר.</p>
+  <p class="intro__small">השם מצחיק. התוכן לא. ארבעה שבועות: להבין איפה אתה עומד, לחזור לעצמך, לבנות גבולות ולהסתכל קדימה. אין פה ניסיון לשנות זהות או נטייה. יש פה ניסיון להפסיק לוותר על עצמך.</p>
+</section>
+
+<section class="ledger" id="progress" aria-labelledby="ledgerTitle">
+  <h2 class="ledger__title" id="ledgerTitle">איפה אני עומד</h2>
+  <div class="ledger__fig">
+    <p class="ledger__big num"><span id="lgDone">0</span><span class="ledger__of">/30</span></p>
+    <p class="ledger__line" id="lgLine">עוד לא סימנת משימה. זה בסדר, יום 1 מחכה.</p>
+  </div>
+  <ol class="ticks" id="ticks" aria-label="30 הימים. משימה שהושלמה מסומנת"></ol>
+  <dl class="ledger__facts">
+    <div><dt>התקדמות</dt><dd class="num" id="lgPct">0%</dd></div>
+    <div><dt>יום בתוכנית</dt><dd id="lgDay">עוד לא התחלת</dd></div>
+    <div><dt>נקודות התמדה</dt><dd><span class="num" id="lgXp">0</span> <bdi>XP</bdi></dd></div>
+  </dl>
+  <p class="ledger__note" id="lgNote">כל צעד נחשב. גם צעד קטן.</p>
+</section>
+
+<div id="weeks"></div>
+
+<section class="journal" id="journal" aria-labelledby="jTitle">
+  <figure class="journal__img media">
+    <img src="img/journal-1600.webp" srcset="img/journal-800.webp 800w, img/journal-1600.webp 1600w" sizes="100vw" width="800" height="533" alt="מחברת פתוחה, עט נובע ומשקפיים על שולחן עץ" loading="lazy" decoding="async">
+  </figure>
+  <div class="journal__head">
+    <h2 id="jTitle">היומן. בלי מסכות.</h2>
+    <p>זה המקום להוציא הכול. אין פה ציון, אין תשובה נכונה, ואין צורך להישמע חזק. מותר להיות מבולבל, עצוב, כועס, מתגעגע או מלא תקווה.</p>
+  </div>
+
+  <form class="page" id="composer" autocomplete="off">
+    <div class="page__prompt">
+      <p class="page__label" id="promptLabel">השאלה של היום</p>
+      <h3 class="page__q" id="promptQ"></h3>
+      <p class="page__hint" id="promptHint"></p>
+      <button type="button" class="link" id="newPrompt">תן לי שאלה אחרת</button>
+    </div>
+    <fieldset class="moods">
+      <legend>איך אתה מרגיש עכשיו? <span class="opt">(לא חובה)</span></legend>
+      <div class="moods__list" id="moods"></div>
+    </fieldset>
+    <label class="sr" for="jText">הרשומה שלך</label>
+    <textarea id="jText" class="page__text" rows="8" placeholder="תכתוב כאן כל מה שיושב לך על הלב..." enterkeyhint="enter"></textarea>
+    <div class="page__actions">
+      <button type="submit" class="btn btn--dark" id="saveEntry">שמור ביומן</button>
+      <button type="button" class="btn btn--ghost-dark" id="cancelEdit" hidden>בטל עריכה</button>
+    </div>
+    <p class="page__privacy">נשמר רק בדפדפן הזה, במכשיר הזה. לא נשלח לאף אחד ולא מסתנכרן למכשירים אחרים. אם מישהו נוסף משתמש במכשיר, כדאי קוד נעילה.</p>
+  </form>
+
+  <div class="archive" id="archive">
+    <div class="archive__head">
+      <h3>מה כבר כתבת <span class="num archive__count" id="jCount"></span></h3>
+      <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">חיפוש ביומן</span><input type="search" id="jSearch" placeholder="חיפוש ברשומות" enterkeyhint="search"></label>
+    </div>
+    <ol class="entries" id="entries"></ol>
+    <div class="archive__tools">
+      <button type="button" class="btn btn--line" id="exportTxt">הורד את היומן כקובץ טקסט</button>
+      <button type="button" class="btn btn--line" id="exportPdf">הדפס או שמור כ־<bdi>PDF</bdi></button>
+      <button type="button" class="btn btn--danger" id="clearJournal">מחק את כל הרשומות</button>
+    </div>
+  </div>
+</section>
+
+<section class="habits" id="habits" aria-labelledby="hTitle">
+  <div class="habits__head">
+    <h2 id="hTitle">צ'ק־אין יומי</h2>
+    <p>סמן מה הצלחת לעשות. יום שפחות הלך הוא לא כישלון, הוא פשוט יום.</p>
+  </div>
+  <div class="daynav">
+    <button type="button" class="round" id="hPrev" aria-label="יום קודם"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <p class="daynav__date" id="hDate" aria-live="polite"></p>
+    <button type="button" class="round" id="hNext" aria-label="יום הבא"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+  <ul class="hlist" id="hList"></ul>
+  <div class="hstats">
+    <p class="hstats__streak" id="hStreak"></p>
+    <figure class="week7" aria-labelledby="w7cap">
+      <figcaption id="w7cap">שבעת הימים האחרונים</figcaption>
+      <ol class="week7__cols" id="week7"></ol>
+    </figure>
+    <p class="hstats__sum" id="hSum"></p>
+  </div>
+</section>
+
+<section class="help" id="help" aria-labelledby="helpTitle">
+  <div class="help__top">
+    <figure class="help__img media">
+      <img src="img/calm-beach-1600.webp" srcset="img/calm-beach-800.webp 800w, img/calm-beach-1600.webp 1600w" sizes="(min-width: 900px) 50vw, 100vw" width="800" height="532" alt="חוף ים רגוע עם גלים נמוכים בשקיעה" loading="lazy" decoding="async">
+    </figure>
+    <div class="help__intro">
+      <h2 id="helpTitle">ערכה ליום קשה</h2>
+      <p>לרגעים שבהם אתה מוצף, לבד, מתגעגע, או שהיד כבר על הטלפון. קצר, מעשי ובלי שיפוט.</p>
+      <p class="rule"><strong>כלל ברזל:</strong> <span id="ironRule"></span></p>
+    </div>
+  </div>
+
+  <aside class="sos" aria-labelledby="sosTitle">
+    <h3 id="sosTitle">אם אתה בסכנה עכשיו</h3>
+    <p>אם יש מחשבות לפגוע בעצמך, או שאתה מרגיש שאתה לא בטוח, אל תישאר עם זה לבד. התקשר עכשיו או לך למיון הקרוב.</p>
+    <div class="sos__calls">
+      <a class="call" href="tel:101"><svg aria-hidden="true"><use href="#i-phone"/></svg><span><b class="num">101</b> מד"א, חירום</span></a>
+      <a class="call" href="tel:1201"><svg aria-hidden="true"><use href="#i-phone"/></svg><span><b class="num">1201</b> ער"ן, עזרה נפשית ראשונה, כל שעות היממה</span></a>
+      <a class="call" href="tel:100"><svg aria-hidden="true"><use href="#i-phone"/></svg><span><b class="num">100</b> משטרה</span></a>
+    </div>
+  </aside>
+
+  <div class="guides" id="guides"></div>
+
+  <div class="help__bottom">
+    <figure class="help__img2 media">
+      <img src="img/calm-forest-1600.webp" srcset="img/calm-forest-800.webp 800w, img/calm-forest-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 100vw" width="800" height="533" alt="שביל ביער עם אור שמש בין העצים" loading="lazy" decoding="async">
+    </figure>
+    <div class="who">
+      <h3>למי אפשר לפנות</h3>
+      <ul class="who__list">
+        <li><b>ער"ן</b>, עזרה נפשית ראשונה בטלפון <a href="tel:1201" class="num">1201</a> ובצ'אט באתר שלהם. אנונימי.</li>
+        <li><b>סה"ר</b>, סיוע והקשבה ברשת, בצ'אט: <a href="https://sahar.org.il" target="_blank" rel="noopener"><bdi>sahar.org.il</bdi></a></li>
+        <li><b>רופא המשפחה</b> יכול להפנות לטיפול נפשי דרך קופת החולים. לבקש עזרה מקצועית זה צעד אמיץ, לא חולשה.</li>
+      </ul>
+      <form class="people" id="people">
+        <p class="people__title">שני אנשים שלי, שאפשר להתקשר אליהם</p>
+        <p class="people__hint">כמו ביום 29. נשמר רק במכשיר הזה.</p>
+        <div class="people__row" data-i="0">
+          <label><span class="sr">שם</span><input name="name" placeholder="שם" autocomplete="off"></label>
+          <label><span class="sr">טלפון</span><input name="phone" type="tel" inputmode="tel" placeholder="טלפון" dir="ltr" autocomplete="off"></label>
+          <a class="round call-mini" hidden aria-label="התקשר"><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
+        </div>
+        <div class="people__row" data-i="1">
+          <label><span class="sr">שם</span><input name="name" placeholder="שם" autocomplete="off"></label>
+          <label><span class="sr">טלפון</span><input name="phone" type="tel" inputmode="tel" placeholder="טלפון" dir="ltr" autocomplete="off"></label>
+          <a class="round call-mini" hidden aria-label="התקשר"><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="note">
+    <h3>תזכורת חשובה</h3>
+    <p>המטרה היא לא להפוך אותך ל״גבר אמיתי״ לפי הגדרה של מישהו אחר. אין שום דבר פגום בזהות שלך או בנטייה שלך. המטרה היא לצאת מקשרים שפגעו בך, ללמוד לזהות יחס בריא, לבנות גבולות ולהרגיש שלם עם עצמך.</p>
+    <p>אם הכאב מציף או קשה להתמודד לבד, לדבר עם אדם בטוח או איש מקצוע זו פעולה אמיצה, לא חולשה. האתר הזה לא מחליף טיפול.</p>
+  </div>
+</section>
+
+<section class="finish" id="finish" aria-labelledby="fTitle">
+  <figure class="finish__img">
+    <img src="img/finish-1600.webp" srcset="img/finish-800.webp 800w, img/finish-1600.webp 1600w" sizes="100vw" width="800" height="533" alt="אדם עם תרמיל עומד מול אגם ורכסי הרים" loading="lazy" decoding="async">
+    <figcaption class="finish__over">
+      <h2 id="fTitle">יום 30</h2>
+      <p>המטרה לא הייתה להפוך למישהו אחר. המטרה הייתה להפסיק לוותר על עצמך.</p>
+    </figcaption>
+  </figure>
+  <div class="finish__body">
+    <p class="finish__lead">זו נקודת ציון, לא קו סיום. קח רגע לקרוא את הרשומות שלך ואת המשימות שסימנת, ואז תענה לעצמך בכנות.</p>
+    <dl class="tally" id="tally"></dl>
+    <form class="finish__form" id="finishForm">
+      <label for="fChanged">מה השתנה?</label>
+      <textarea id="fChanged" rows="4" placeholder="מה למדתי על עצמי? מה אני עושה אחרת היום?"></textarea>
+      <label for="fTake">מה אני לוקח איתי הלאה?</label>
+      <textarea id="fTake" rows="3" placeholder="הרגל, משפט, אדם, גבול."></textarea>
+      <label for="fCommit">ההתחייבות שלי לחודש הבא</label>
+      <textarea id="fCommit" rows="2" placeholder="דבר אחד, ריאלי. לא רשימה."></textarea>
+      <button type="submit" class="btn btn--light">שמור את סיכום המסע</button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot__line">המסע הזה שלך. אין תחרות, אין לחץ, ואין צורך להוכיח לאף אחד שום דבר.</p>
+  <p class="foot__data">המשימות, היומן וההרגלים נשמרים רק בדפדפן הזה. ניקוי נתוני גלישה או מעבר למכשיר אחר יתחילו מאפס.</p>
+  <button type="button" class="btn btn--danger" id="reset">אפס משימות והרגלים (היומן נשאר)</button>
+  <p class="foot__credit">צילומים: <a href="https://unsplash.com" target="_blank" rel="noopener"><bdi>Unsplash</bdi></a>, ברישיון <bdi>Unsplash</bdi>.</p>
+</footer>
+
+<button type="button" class="totop" id="toTop" aria-label="חזרה לראש העמוד" hidden><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="storage-warn" id="storageWarn" hidden>השמירה לא עובדת בדפדפן הזה (אולי גלישה בסתר). מה שתסמן ייעלם כשתסגור את הדף.</p>
+</body>
+</html>
