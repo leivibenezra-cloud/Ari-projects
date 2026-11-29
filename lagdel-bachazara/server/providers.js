@@ -14,6 +14,7 @@ function list() {
   if (ghKey) out.push({
     name: "GitHub Models", base: "https://models.github.ai/inference", key: ghKey,
     model: env.GITHUB_MODEL || "openai/gpt-4.1-mini",
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
   });
   if (env.OPENROUTER_API_KEY) out.push({
     name: "OpenRouter", base: "https://openrouter.ai/api/v1", key: env.OPENROUTER_API_KEY,
@@ -52,7 +53,10 @@ async function call(p, messages, { json, maxTokens, temperature, effort }) {
     const text = await r.text().catch(() => "");
     throw new ProviderError(`${p.name} ${r.status}: ${text.slice(0, 200)}`, r.status, p.name);
   }
-  const d = await r.json();
+  const raw = await r.text();
+  let d;
+  try { d = JSON.parse(raw); }
+  catch { throw new ProviderError(`${p.name}: non-JSON reply (${r.status}): ${raw.slice(0, 120)}`, 502, p.name); }
   const content = d.choices?.[0]?.message?.content;
   if (!content) throw new ProviderError(`${p.name}: empty answer`, 502, p.name);
   return { content, provider: p.name, model: d.model || p.model };
