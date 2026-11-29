@@ -31,11 +31,10 @@ Educational Q&A on psychology, biology, medicine and neuroscience, grounded in r
 | Env var | Provider | Notes |
 |---|---|---|
 | `GROQ_API_KEY` (+ optional `GROQ_MODEL`, default `openai/gpt-oss-120b`) | Groq free tier | No retention by default, no training on API data (Groq docs). Free-tier limits are per model; check console.groq.com/settings/limits |
-| `GITHUB_MODELS_TOKEN` (+ optional `GITHUB_MODEL`, default `openai/gpt-4.1-mini`) | GitHub Models free tier | Fine-grained token with Models: read. Per-model daily limits (see the model catalog) |
-| `OPENROUTER_API_KEY` (+ `OPENROUTER_MODEL`) | OpenRouter `:free` models | 50 requests/day free; privacy depends on the upstream provider |
+| `OPENROUTER_API_KEY` (+ `OPENROUTER_MODEL`, comma-separated fallbacks; default nemotron-3-ultra, gemma-4-31b, openrouter/free) | OpenRouter `:free` models | 50 requests/day free (2 per question); free providers may log prompts |
 | `LLM_BASE_URL` + `LLM_MODEL` (+ `LLM_API_KEY`) | Any OpenAI-compatible server | e.g. a local Ollama/LM Studio exposed via tunnel |
 
-Gemini free tier was rejected: Google's terms allow human review of free-tier prompts and ask not to send sensitive data.
+GitHub Models was retired by GitHub on 2026-07-30 (endpoint now answers plain "OK"). Gemini free tier was rejected: Google's terms allow human review of free-tier prompts and ask not to send sensitive data.
 
 **Other env vars**: `ACCESS_CODE` (recommended; AI routes require it in `x-access-code`), `NCBI_API_KEY` (optional, raises PubMed limit from 3 to 10 req/s).
 

@@ -9,18 +9,17 @@ function list() {
     name: "Groq", base: "https://api.groq.com/openai/v1", key: env.GROQ_API_KEY,
     model: env.GROQ_MODEL || "openai/gpt-oss-120b", reasoning: true,
   });
-  // GitHub Models: free tier for personal GitHub accounts (fine-grained token with "Models: read").
-  const ghKey = env.GITHUB_MODELS_TOKEN || env.GITHUB_MODELS_KEY; // either name works
-  if (ghKey) out.push({
-    name: "GitHub Models", base: "https://models.github.ai/inference", key: ghKey,
-    model: env.GITHUB_MODEL || "openai/gpt-4.1-mini",
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-  });
-  if (env.OPENROUTER_API_KEY) out.push({
-    name: "OpenRouter", base: "https://openrouter.ai/api/v1", key: env.OPENROUTER_API_KEY,
-    model: env.OPENROUTER_MODEL || "openai/gpt-oss-120b:free",
-    headers: { "X-Title": "lagdel-research" },
-  });
+  // OpenRouter free models. OPENROUTER_MODEL may list several, comma-separated; OpenRouter
+  // falls back to the next one when a model is busy or gone. Free-model lists change often.
+  if (env.OPENROUTER_API_KEY) {
+    const models = (env.OPENROUTER_MODEL || "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,openrouter/free")
+      .split(",").map((m) => m.trim()).filter(Boolean);
+    out.push({
+      name: "OpenRouter", base: "https://openrouter.ai/api/v1", key: env.OPENROUTER_API_KEY,
+      model: models[0], extra: models.length > 1 ? { models } : null,
+      headers: { "X-Title": "lagdel-research" },
+    });
+  }
   // Any other OpenAI-compatible endpoint, e.g. a local Ollama/LM Studio server exposed to Vercel.
   if (env.LLM_BASE_URL && env.LLM_MODEL) out.push({
     name: "Custom", base: env.LLM_BASE_URL.replace(/\/$/, ""), key: env.LLM_API_KEY || "", model: env.LLM_MODEL,
@@ -38,6 +37,7 @@ async function call(p, messages, { json, maxTokens, temperature, effort }) {
   const payload = { model: p.model, messages, max_tokens: maxTokens, temperature };
   if (json) payload.response_format = { type: "json_object" };
   if (p.reasoning && /gpt-oss/.test(p.model) && effort) payload.reasoning_effort = effort;
+  if (p.extra) Object.assign(payload, p.extra);
   const go = (body) => fetch(p.base + "/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(p.key ? { Authorization: "Bearer " + p.key } : {}), ...(p.headers || {}) },
