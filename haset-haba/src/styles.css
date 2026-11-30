@@ -631,3 +631,14 @@ main.with-rest .ex-now .go { bottom: calc(var(--tab-h) + env(safe-area-inset-bot
 .goal-add { display: grid; gap: 4px; padding-top: 10px; }
 .goal-form { display: grid; gap: 8px; padding: 14px; margin-top: 10px; background: var(--ink-2); border-top: 3px solid var(--cobalt); }
 .goal-form select { min-height: 44px; border: 0; border-bottom: 2px solid var(--rule); background: var(--ink-2); color: var(--paper); font: inherit; font-weight: 600; }
+
+/* ---------- motivation: mood, library, share ---------- */
+.mood { margin: 0 var(--gut-r) 16px var(--gut); display: grid; gap: 10px; }
+.mood-q { font-size: 0.8125rem; color: var(--paper-2); }
+.lib-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-chips button { min-height: 36px; padding: 0 12px; border-radius: 2px; background: var(--ink-3); color: var(--paper-2); font-size: 0.875rem; font-weight: 600; transition: background-color 160ms, color 160ms; }
+.lib-chips button[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+.lib-search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; margin-bottom: 12px; background: var(--ink-3); color: var(--paper-2); }
+.lib-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 1rem; color: var(--paper); }
+.lib-count { padding-top: 12px; }
+.lib-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

@@ -5,7 +5,7 @@ import { tap } from './native'
 import { Group, Icon, Photo, Sheet, repsText, shortDate } from './ui'
 import { PHOTOS } from './photos'
 import { useUnits } from './units'
-import { FavoritesSheet, Line as MLine, useMoment } from './motivation/ui'
+import { LibrarySheet, Line as MLine, useMoment } from './motivation/ui'
 import { achievements, bestLifts, groupSets, journey, totals, workouts, type BestLift } from './stats'
 
 type Point = { date: string; top: number }
@@ -134,8 +134,8 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
               </>
             )}
             <button className="set-row" onClick={() => { tap(); setFavs(true) }}>
-              <span>משפטים ששמרת</span>
-              <span className="muted"><bdi>{favCount}</bdi></span>
+              <span className="set-row-text">ספריית המשפטים<small>חיפוש, קטגוריות, שמורים ושיתוף כתמונה</small></span>
+              <span className="muted"><bdi>{favCount}</bdi> שמורים</span>
             </button>
           </>
         )}
@@ -172,7 +172,7 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
         {view === 'goals' && <Goals goals={goals} best={data.best} thisMonth={t.thisMonth} />}
       </div>
 
-      {favs && <FavoritesSheet onClose={() => setFavs(false)} />}
+      {favs && <LibrarySheet onClose={() => setFavs(false)} favoritesFirst />}
 
       {open && (
         <Sheet title={`${open.name}, ${repsText(open.reps)}`} onClose={() => setOpen(null)}>

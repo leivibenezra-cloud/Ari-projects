@@ -8,7 +8,8 @@ import { Group, Icon, Kg, Photo, Sheet, ago, repsText, setsText } from './ui'
 import { useUnits } from './units'
 import { todayKey } from './model'
 import type { Msg } from './motivation/library'
-import { ackMissed, pick } from './motivation/engine'
+import { ackMissed, pick, pickMood, setRecovery } from './motivation/engine'
+import { MOOD_LABEL, type Mood } from './motivation/library'
 import { Line, missedDay, useMoment } from './motivation/ui'
 
 export function pickDay(p: Program): Day | null {
@@ -110,6 +111,8 @@ export function Workout({ program, onRest, onRecord }: {
         </nav>
       </div>
 
+      {!started && mode !== 'quiet' && <MoodPicker recovery={recovery} />}
+
       {day.note && <p className="note coach day-note"><span>הערת מאמן:</span> {day.note}</p>}
 
       {finished === total && <Summary day={day} sets={session?.sets ?? {}} />}
@@ -197,7 +200,8 @@ const ExerciseRow = memo(function ExerciseRow(props: {
     return wv > Math.max(best, ...logs.slice(0, i).map((x) => x.w ?? 0))
   }
 
-  const setMsg = useMoment('set', `${ex.id}-${done}`, open && done > 0 && !complete)
+  // a line when the exercise starts, a short push between sets
+  const setMsg = useMoment(done === 0 ? 'exstart' : 'set', `${ex.id}-${done}`, open && !complete)
 
   // when this exercise becomes the current one later on, bring it into thumb reach
   const ref = useRef<HTMLLIElement>(null)
@@ -365,5 +369,26 @@ function SetEditor({ index, log, onClose, onSave }: { index: number; log: SetLog
       </div>
       <button className="primary" onClick={save}>שמירת התיקון</button>
     </Sheet>
+  )
+}
+
+/** "How do you arrive today?" One tap, one fitting line. Pain always gets the safety line. */
+function MoodPicker({ recovery }: { recovery: boolean }) {
+  const [mood, setMood] = useState<Mood | null>(null)
+  const [msg, setMsg] = useState<Msg | null>(null)
+  return (
+    <section className="mood" aria-label="איך אתה מגיע היום">
+      <p className="mood-q">איך אתה מגיע היום?</p>
+      <div className="lib-chips" role="group">
+        {(Object.keys(MOOD_LABEL) as Mood[]).map((m) => (
+          <button key={m} aria-pressed={mood === m} onClick={() => { tap(); setMood(m); setMsg(pickMood(m)) }}>{MOOD_LABEL[m]}</button>
+        ))}
+      </div>
+      {msg && <Line msg={msg} size="md" />}
+      {mood === 'pain' && !recovery && (
+        <button className="link strong" onClick={() => { tap(); setRecovery(true) }}>להעביר למצב החלמה</button>
+      )}
+      {mood === 'pain' && recovery && <p className="fine top0">מצב החלמה פעיל. רק משפטים רגועים, בלי חגיגות שיא.</p>}
+    </section>
   )
 }

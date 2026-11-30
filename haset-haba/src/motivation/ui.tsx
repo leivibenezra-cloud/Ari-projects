@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { Ctx, Msg } from './library'
-import { CATEGORY_LABEL } from './library'
+import type { Cat, Ctx, Msg } from './library'
+import { CATEGORY_LABEL, LIBRARY } from './library'
+import { shareMessage } from './share'
 import { msgById, pick, toggleFavorite } from './engine'
 import { useStore } from '../store'
 import type { Program, Session } from '../model'
 import { WEEKDAYS, todayKey } from '../model'
 import { tap } from '../native'
-import { Photo, Sheet } from '../ui'
+import { Icon, Photo, Sheet } from '../ui'
 import { PHOTOS } from '../photos'
 import { useUnits } from '../units'
 
@@ -104,6 +105,54 @@ export function FavoritesSheet({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+    </Sheet>
+  )
+}
+
+/** The whole library: search, category, favourites only. Each line can be saved or shared. */
+export function LibrarySheet({ onClose, favoritesFirst = false }: { onClose: () => void; favoritesFirst?: boolean }) {
+  const favs = useStore((s) => s.motivation?.favorites ?? NONE)
+  const [q, setQ] = useState('')
+  const [cat, setCat] = useState<Cat | 'all'>('all')
+  const [onlyFav, setOnlyFav] = useState(favoritesFirst && favs.length > 0)
+  const [sharing, setSharing] = useState<string | null>(null)
+  const [note, setNote] = useState('')
+  const needle = q.trim()
+  const list = LIBRARY.filter((m) =>
+    (cat === 'all' || m.cat === cat) &&
+    (!onlyFav || favs.includes(m.id)) &&
+    (!needle || m.he.includes(needle) || (m.author ?? '').includes(needle) || CATEGORY_LABEL[m.cat].includes(needle)))
+  const cats = Object.keys(CATEGORY_LABEL) as Cat[]
+  return (
+    <Sheet title="ספריית המשפטים" onClose={onClose}>
+      <label className="lib-search" htmlFor="lib-q">
+        <Icon name="search" size={18} />
+        <input id="lib-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש מילה, למשל משמעת" />
+      </label>
+      <div className="lib-chips" role="group" aria-label="קטגוריה">
+        <button aria-pressed={onlyFav} onClick={() => { tap(); setOnlyFav(!onlyFav) }}>שמורים <bdi>{favs.length}</bdi></button>
+        <button aria-pressed={cat === 'all'} onClick={() => { tap(); setCat('all') }}>הכול</button>
+        {cats.map((c) => <button key={c} aria-pressed={cat === c} onClick={() => { tap(); setCat(c) }}>{CATEGORY_LABEL[c]}</button>)}
+      </div>
+      <p className="group-foot lib-count"><bdi>{list.length}</bdi> משפטים{note && ` · ${note}`}</p>
+      <ul className="fav-list">
+        {list.map((m) => (
+          <li key={m.id}>
+            <Line msg={m} size="sm" />
+            <div className="lib-row">
+              <span className="fav-cat">{CATEGORY_LABEL[m.cat]}{m.kind === 'research' ? ' · מבוסס מחקר' : m.kind === 'quote' ? ' · ציטוט מאומת' : ''}</span>
+              {!m.rights && (
+                <button className="link" disabled={sharing === m.id} onClick={async () => {
+                  tap(); setSharing(m.id); setNote('')
+                  try { setNote((await shareMessage(m)) === 'shared' ? 'נשלח לשיתוף' : 'התמונה ירדה') } catch { setNote('לא הצלחתי ליצור תמונה') }
+                  setSharing(null)
+                }}><Icon name="share" size={16} />{sharing === m.id ? 'יוצר תמונה…' : 'שיתוף'}</button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!list.length && <p className="group-foot">לא נמצאו משפטים. אפשר לנסות מילה אחרת או "הכול".</p>}
     </Sheet>
   )
 }

@@ -5,7 +5,7 @@
    - The opening message is fixed for the whole day (daily rotation).
    - Recovery mode: only `calm` messages, and nothing at all between sets except calm cues.
    - Favorites are kept by id, so they survive library edits. */
-import { LIBRARY, type Ctx, type Msg } from './library'
+import { LIBRARY, type Ctx, type Mood, type Msg } from './library'
 import { getState, set } from '../store'
 import { todayKey } from '../model'
 
@@ -93,4 +93,16 @@ export function setRecovery(on: boolean) {
 
 export function ackMissed() {
   set((s) => ({ ...s, motivation: { ...(s.motivation ?? emptyMotivation()), missedAck: todayKey() } }))
+}
+
+/** A message for how the trainee says they feel. Pain messages are always the safety ones. */
+export function pickMood(mood: Mood): Msg | null {
+  const st = mot()
+  const pool = LIBRARY.filter((m) => m.mood === mood && (!st.recovery || m.calm))
+  const fresh = pool.filter((m) => !st.seen.slice(0, RECENT).includes(m.id))
+  const list = fresh.length ? fresh : pool
+  if (!list.length) return null
+  const m = list[hash(`${mood}|${todayKey()}|${st.seen.length}`) % list.length]
+  remember(m.id)
+  return m
 }

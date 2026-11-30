@@ -9,7 +9,11 @@
    calm: safe to show in recovery / injury mode and on missed days (no "push harder" pressure). */
 import type { SourceKey } from './sources'
 
-export type Ctx = 'open' | 'start' | 'set' | 'rest' | 'exercise' | 'workout' | 'missed' | 'week' | 'pr'
+export type Ctx = 'open' | 'start' | 'exstart' | 'set' | 'rest' | 'exercise' | 'workout' | 'missed' | 'week' | 'pr' | 'mood'
+/** How the trainee says they feel today (chosen on the workout screen). */
+export type Mood = 'tired' | 'stressed' | 'strong' | 'pain' | 'doubt'
+
+export const MOOD_LABEL: Record<Mood, string> = { tired: 'עייף', stressed: 'לחוץ', strong: 'מלא כוח', pain: 'משהו כואב', doubt: 'לא בטוח' }
 export type Cat =
   | 'discipline' | 'toughness' | 'consistency' | 'strength' | 'confidence'
   | 'transformation' | 'recovery' | 'competition' | 'restart' | 'finish'
@@ -29,10 +33,12 @@ export type Msg = {
   url?: string
   rights?: string
   note?: string
+  mood?: Mood
 }
 
 const o = (id: string, cat: Cat, ctx: Ctx[], he: string, calm = false): Msg => ({ id, he, cat, ctx, kind: 'original', calm })
 const r = (id: string, cat: Cat, ctx: Ctx[], he: string, source: SourceKey, calm = false): Msg => ({ id, he, cat, ctx, kind: 'research', source, calm })
+const md = (id: string, mood: Mood, cat: Cat, he: string, source?: SourceKey, calm = true): Msg => ({ id, he, cat, ctx: ['mood'], mood, kind: source ? 'research' : 'original', source, calm })
 
 export const CATEGORY_LABEL: Record<Cat, string> = {
   discipline: 'משמעת', toughness: 'חוסן', consistency: 'עקביות', strength: 'כוח', confidence: 'ביטחון',
@@ -64,7 +70,7 @@ export const LIBRARY: Msg[] = [
   o('op-21', 'transformation', ['open', 'week'], 'השינוי לא קורה באימון אחד. הוא קורה כי לא הפסקת.', true),
   o('op-22', 'competition', ['open', 'start'], 'היריב היחיד שמחכה לך היום הוא מי שהיית בשבוע שעבר.'),
   o('op-23', 'competition', ['open'], 'לנצח את אתמול. זה מספיק להיום.'),
-  o('op-24', 'toughness', ['open'], 'קשה זה לא סימן לעצור. קשה זה סימן שזה עובד.'),
+  o('op-24', 'toughness', ['open'], 'קשה זה לא סימן שמשהו לא בסדר. קשה זה סימן שזה עובד.'),
   o('op-25', 'toughness', ['open'], 'הנוח לא בנה אף אחד.'),
   o('op-26', 'finish', ['open'], 'תתחיל רק מה שתסיים. ותסיים את מה שהתחלת.'),
   o('op-27', 'competition', ['open'], 'לא צריך קהל כדי להתחרות. מספיק מראה.'),
@@ -106,13 +112,13 @@ export const LIBRARY: Msg[] = [
   r('se-05', 'toughness', ['set'], 'הראש מוותר לפני הגוף.', 'blanchfield2014'),
   o('se-06', 'finish', ['set'], 'תסיים את הסט כמו שהתחלת אותו.'),
   o('se-07', 'strength', ['set'], 'טכניקה לפני משקל.', true),
-  o('se-08', 'toughness', ['set'], 'אל תספור את הכאב. תספור חזרות.'),
+  o('se-08', 'toughness', ['set'], 'תספור חזרות. רק חזרות.'),
   o('se-09', 'toughness', ['set'], 'זה בדיוק הסט שבשבילו באת.'),
   o('se-10', 'strength', ['set'], 'חזק. נקי. עוד אחת.'),
   o('se-11', 'strength', ['set'], 'תרגיש את השריר, לא את המשקל.', true),
   o('se-12', 'toughness', ['set'], 'הסט נגמר. התוצאה נשארת.'),
   o('se-13', 'competition', ['set'], 'תעשה אותו כאילו מישהו מסתכל.'),
-  o('se-14', 'toughness', ['set'], 'שורף? זה עובד.'),
+  o('se-14', 'recovery', ['set'], 'שריפה בשריר זו עבודה. כאב במפרק זו עצירה.', true),
   o('se-15', 'strength', ['set'], 'שליטה מלאה. בלי לזרוק.', true),
   o('se-16', 'discipline', ['set'], 'עכשיו לא חושבים. עושים.'),
   o('se-17', 'finish', ['set'], 'כבר עשית חצי.'),
@@ -124,7 +130,7 @@ export const LIBRARY: Msg[] = [
   o('se-23', 'toughness', ['set'], 'באמצע הסט אתה חזק ממה שחשבת בתחילתו.'),
   o('se-24', 'toughness', ['set'], 'קשה? טוב. ככה זה אמור להרגיש.'),
   o('se-25', 'strength', ['set'], 'לא מהר. מדויק.', true),
-  r('se-26', 'toughness', ['set'], 'הקול שאומר "די" טועה הרבה פעמים.', 'blanchfield2014'),
+  o('se-26', 'recovery', ['set'], 'עייפות זה בסדר. כאב חד זה עצירה.', true),
   o('se-27', 'strength', ['set'], 'שתי חזרות נקיות שוות יותר מחמש עקומות.', true),
   o('se-28', 'toughness', ['set'], 'במקום הקשה. שם זה קורה.'),
   o('se-29', 'toughness', ['set'], 'להחזיק. עוד שנייה.'),
@@ -251,6 +257,111 @@ export const LIBRARY: Msg[] = [
   o('cp-06', 'competition', ['open'], 'תחרות טובה היא כזאת שרק אתה יודע את התוצאה שלה.', true),
   o('cp-07', 'competition', ['pr'], 'היום ניצחת מישהו שהכרת טוב: את עצמך מלפני חודש.'),
 
+  /* ---------- starting an exercise: one line, then the work ---------- */
+  o('xs-01', 'discipline', ['exstart'], 'תרגיל חדש. ראש חדש.'),
+  o('xs-02', 'strength', ['exstart'], 'סט ראשון: לחמם את התנועה, לא להוכיח כלום.', true),
+  o('xs-03', 'strength', ['exstart'], 'תסתכל על המשקל פעם אחת. אחר כך רק על התנועה.'),
+  o('xs-04', 'strength', ['exstart'], 'שני סטים ראשונים בשליטה. השאר יבואו.', true),
+  o('xs-05', 'strength', ['exstart'], 'קודם עמידה נכונה. אחר כך כוח.', true),
+  o('xs-06', 'discipline', ['exstart'], 'זה התרגיל שמחכה לך. תן לו את כל הקשב.'),
+  o('xs-07', 'discipline', ['exstart'], 'הגוף כבר חם. עכשיו הראש.'),
+  o('xs-08', 'strength', ['exstart'], 'אחיזה, נשימה, ואז לזוז.', true),
+  o('xs-09', 'finish', ['exstart'], 'הסט הראשון קובע את הקצב.'),
+  o('xs-10', 'confidence', ['exstart'], 'מה שעבד בפעם הקודמת עובד גם עכשיו.', true),
+  r('xs-11', 'confidence', ['exstart'], 'המשקל כתוב בתוכנית. תאמין לה.', 'locke2002'),
+  o('xs-12', 'restart', ['exstart'], 'כל תרגיל הוא התחלה קטנה מחדש.', true),
+  o('xs-13', 'strength', ['exstart'], 'לאט בחזרה הראשונה. תרגיש איפה אתה.', true),
+  o('xs-14', 'finish', ['exstart'], 'עוד תרגיל אחד בדרך לסיום.'),
+  o('xs-15', 'strength', ['exstart'], 'פה בונים. בלי מהירות, עם כוונה.', true),
+  o('xs-16', 'confidence', ['exstart'], 'תעמוד מול המוט כאילו הוא שלך.'),
+  o('xs-17', 'discipline', ['exstart'], 'המאמן בחר את התרגיל הזה. יש לזה סיבה.', true),
+  o('xs-18', 'finish', ['exstart'], 'מתחילים נקי. מסיימים חזק.'),
+  o('xs-19', 'recovery', ['exstart'], 'נשימה עמוקה אחת לפני שנוגעים במוט.', true),
+  o('xs-20', 'discipline', ['exstart'], 'עכשיו קיים רק התרגיל הזה.'),
+
+  /* ---------- mood: how you arrive today ---------- */
+  md('md-t01', 'tired', 'discipline', 'אין לך כוח? תעשה רק את החימום. אחר כך תחליט.'),
+  md('md-t02', 'tired', 'consistency', 'ימים עייפים נספרים כפול. לא בגלל המשקל, בגלל שהגעת.'),
+  md('md-t03', 'tired', 'consistency', 'אימון של שמונים אחוז הוא עדיין אימון.'),
+  md('md-t04', 'tired', 'discipline', 'עייפות של סוף יום היא לא עייפות של השרירים. תבדוק אחרי הסט הראשון.'),
+  md('md-t05', 'tired', 'consistency', 'היום לא שוברים שיאים. היום שומרים על הרצף.'),
+  md('md-t06', 'tired', 'recovery', 'תוריד משקל אם צריך. אל תוריד את ההופעה.'),
+  md('md-t07', 'tired', 'recovery', 'עשר דקות. אם אחרי עשר דקות זה עדיין לא הולך, מותר ללכת הביתה.'),
+  md('md-t08', 'tired', 'consistency', 'גם אימון קל משאיר את ההרגל בחיים.', 'lally2010'),
+  md('md-t09', 'tired', 'recovery', 'לא ישנת טוב? היום מתאמנים נכון, לא כבד.', 'mah2011'),
+  md('md-t10', 'tired', 'recovery', 'מים, משהו קטן לאכול, ומתחילים לאט.'),
+  md('md-s01', 'stressed', 'toughness', 'יום עמוס? המוט לא שואל על המיילים.'),
+  md('md-s02', 'stressed', 'toughness', 'הדבר היחיד שצריך לפתור עכשיו הוא הסט הבא.'),
+  md('md-s03', 'stressed', 'recovery', 'הלחץ נשאר בחוץ. הוא יחכה לך, ולא יקרה לו כלום.'),
+  md('md-s04', 'stressed', 'confidence', 'זו השעה היחידה ביום שבה רק אתה מחליט.'),
+  md('md-s05', 'stressed', 'recovery', 'נשימה ארוכה לפני כל סט. זה עובד גם על הראש.'),
+  md('md-s06', 'stressed', 'strength', 'אתה לא בורח מהיום. אתה נטען בשבילו.'),
+  md('md-s07', 'stressed', 'recovery', 'תתרכז בתחושה של המוט ביד. זה מספיק להיום.'),
+  md('md-s08', 'stressed', 'transformation', 'אחרי אימון, אותן בעיות נראות קטנות יותר.'),
+  md('md-e01', 'strong', 'strength', 'יש אנרגיה? תשקיע אותה בטכניקה, לא רק במשקל.', undefined, false),
+  md('md-e02', 'strong', 'discipline', 'יום טוב הוא יום לעבוד בדיוק לפי התוכנית, לא מעליה.'),
+  md('md-e03', 'strong', 'finish', 'תשמור את הכוח של היום לסטים האחרונים. שם זה נקבע.', undefined, false),
+  md('md-e04', 'strong', 'competition', 'ימים כאלה הם המקום לשיא. אם הוא מגיע נקי, תיקח אותו.', undefined, false),
+  md('md-e05', 'strong', 'consistency', 'תזכור את ההרגשה הזאת. היא בנויה מכל הימים הרגילים.'),
+  md('md-e06', 'strong', 'strength', 'כוח בלי שליטה הוא סתם רעש.', undefined, false),
+  md('md-e07', 'strong', 'strength', 'יום מעולה. אל תבזבז אותו על חזרות עקומות.', undefined, false),
+  md('md-e08', 'strong', 'recovery', 'תן הכול, ותשאיר משהו לאימון הבא.'),
+  md('md-p01', 'pain', 'recovery', 'כאב חד, דקירה או כאב במפרק: עוצרים את התרגיל. זה לא חולשה, זה ניסיון.'),
+  md('md-p02', 'pain', 'recovery', 'שריר עייף זה צפוי. כאב שמשנה את התנועה זה סימן לעצור.'),
+  md('md-p03', 'pain', 'recovery', 'כואב לך? תגיד למאמן לפני שאתה ממשיך את התרגיל הזה.'),
+  md('md-p04', 'pain', 'recovery', 'אפשר לדלג על תרגיל ולהשלים את השאר. התוכנית תחכה.'),
+  md('md-p05', 'pain', 'recovery', 'בהגדרות יש מצב החלמה. הוא משאיר רק משפטים רגועים עד שתרגיש טוב.'),
+  md('md-p06', 'pain', 'recovery', 'כאב שלא עובר אחרי כמה ימים הוא סיבה לרופא או לפיזיותרפיסט, לא לעוד סט.'),
+  md('md-p07', 'pain', 'recovery', 'עדיף לחזור חזק בעוד שבוע מאשר לא לחזור חודש.'),
+  md('md-p08', 'pain', 'recovery', 'משקל נמוך ותנועה בלי כאב שווים יותר מכל שיא.'),
+  md('md-d01', 'doubt', 'confidence', 'לא בטוח שאתה מסוגל? תסתכל בגרף. כבר עשית את זה.', 'bandura'),
+  md('md-d02', 'doubt', 'confidence', 'ספק זו מחשבה. סט זו עובדה.'),
+  md('md-d03', 'doubt', 'confidence', 'לא צריך להאמין. צריך להתחיל. האמונה מגיעה באמצע.'),
+  md('md-d04', 'doubt', 'transformation', 'פעם המשקל של היום נראה לך בלתי אפשרי.'),
+  md('md-d05', 'doubt', 'competition', 'אתה לא צריך לנצח אף אחד. רק להשלים את מה שכתוב.'),
+  md('md-d06', 'doubt', 'confidence', 'מה היית אומר לחבר באותו מצב? תגיד את זה לעצמך.', 'breines2012'),
+  md('md-d07', 'doubt', 'toughness', 'גם הטובים ביותר מפקפקים. הם פשוט מתחילים בכל זאת.'),
+  md('md-d08', 'doubt', 'confidence', 'סט אחד. אחר כך נדבר על הספק.'),
+
+  /* ---------- more for every moment ---------- */
+  o('op-35', 'discipline', ['open'], 'החלק הקשה הוא לצאת מהבית. השאר זה רק עבודה.'),
+  o('op-36', 'discipline', ['open'], 'אף אחד לא התחרט על אימון שעשה.'),
+  o('op-37', 'transformation', ['open'], 'אתה בונה את הגוף שתגור בו בעוד עשר שנים.', true),
+  r('op-38', 'discipline', ['open'], 'מוטיבציה היא ניצוץ. הרגל הוא החשמל.', 'galla2015'),
+  o('op-39', 'strength', ['open'], 'כל קילו על המוט הגיע מפעם שבאת כשלא בא לך.'),
+  o('op-40', 'discipline', ['open'], 'אל תחכה לבוקר המושלם. אין כזה.'),
+  o('op-41', 'transformation', ['open'], 'הדרך לחזק נראית בדיוק כמו היום הזה.', true),
+  r('op-42', 'discipline', ['open'], 'פחות "למה". יותר "מתי" ו"איפה". ככה זה קורה.', 'gollwitzer2006'),
+  r('op-43', 'discipline', ['open'], 'לבחור את שעת האימון מראש זה חצי מהאימון.', 'gollwitzer2006', true),
+  o('op-44', 'consistency', ['open'], 'מה שתעשה היום יופיע בגרף. מה שתדחה לא יופיע בשום מקום.'),
+  o('op-45', 'consistency', ['open'], 'שקט, עקבי, בלי דרמה. ככה מתחזקים באמת.', true),
+  o('op-46', 'consistency', ['open'], 'יש ימים של תוצאות ויש ימים של הרגל. שניהם נחשבים.', true),
+  o('op-47', 'consistency', ['open'], 'שבוע נבנה מימים. היום הוא אחד מהם.', true),
+  o('op-48', 'discipline', ['open'], 'הגוף לא יודע איזה יום היום. הוא יודע אם באת.'),
+  o('op-49', 'consistency', ['open'], 'מי שמתאמן גם כשזה רגיל מגיע רחוק יותר ממי שמתאמן רק כשזה מרגש.', true),
+  o('wd-18', 'consistency', ['workout'], 'זה היה אימון אחד מתוך מאות. ובגלל זה הוא חשוב.', true),
+  o('wd-19', 'discipline', ['workout'], 'עשית את מה שהמאמן כתב. זה בדיוק התפקיד.', true),
+  o('wd-20', 'transformation', ['workout'], 'הגוף יודע מה עשית היום, גם אם המראה עוד לא.', true),
+  o('wd-21', 'finish', ['workout'], 'סגרת את היום. מחר שלך, בלי חובות.', true),
+  r('wd-22', 'confidence', ['workout'], 'כל אימון שהושלם מקל על הבא.', 'bandura', true),
+  o('wk-15', 'consistency', ['week'], 'חודש של הופעות שקטות שווה יותר מיום אחד מרשים.', true),
+  o('wk-16', 'transformation', ['week'], 'תסתכל לאן הגעת, לא כמה נשאר.', true),
+  o('wk-17', 'consistency', ['week'], 'הקו לא ישר. הכיוון כן.', true),
+  o('wk-18', 'consistency', ['week'], 'כל נקודה בגרף היא בוקר שבחרת להגיע.', true),
+  o('wk-19', 'consistency', ['week'], 'הגרף לא משקר. הוא גם לא ממהר.', true),
+  o('re-23', 'recovery', ['rest'], 'בזמן שאתה נח, השריר מתמלא מחדש. תן לו.', true),
+  o('re-24', 'strength', ['rest'], 'הסט הקודם היה נקי? אם לא, זה התיקון של הבא.', true),
+  o('re-25', 'recovery', ['rest'], 'שקט עכשיו, חזק עוד דקה.', true),
+  o('re-26', 'recovery', ['rest'], 'לעמוד, לזוז קצת, לא להתקרר.', true),
+  o('re-27', 'recovery', ['rest'], 'עיניים על המוט, נשימה בבטן.', true),
+  o('ex-16', 'consistency', ['exercise'], 'עוד תרגיל ירד מהרשימה. אתה בתנועה.', true),
+  o('ex-17', 'finish', ['exercise'], 'זה נעשה. וזה נעשה טוב.', true),
+  o('ex-18', 'consistency', ['exercise'], 'התרגיל נגמר. ההרגל ממשיך.', true),
+  o('ex-19', 'finish', ['exercise'], 'אחד פחות. הבא מחכה.', true),
+  o('pr-12', 'strength', ['pr'], 'מספר חדש. אותו אדם עקשן.'),
+  r('pr-13', 'consistency', ['pr'], 'זה מה שקורה כשעובדים לפי תוכנית.', 'locke2002', true),
+  o('pr-14', 'strength', ['pr'], 'הגוף ענה לעבודה. תמשיך לשאול.'),
+
   /* ---------- recovery and injury: calm only ---------- */
   o('rc-01', 'recovery', ['open', 'rest', 'missed'], 'מנוחה היא לא פרס. היא חלק מהתוכנית.', true),
   o('rc-02', 'recovery', ['open', 'rest'], 'השרירים גדלים בזמן המנוחה, לא בזמן האימון.', true),
@@ -330,7 +441,7 @@ export const LIBRARY: Msg[] = [
     note: 'Often credited to Vince Lombardi, who used it later. Earliest source: Patton, 1944, a US Army document (public domain).',
   },
   {
-    id: 'q-ali-suffer', kind: 'quote', cat: 'toughness', ctx: ['set', 'workout'],
+    id: 'q-ali-suffer', kind: 'quote', cat: 'toughness', ctx: ['open', 'workout'],
     he: 'תסבול עכשיו, ותחיה את שארית חייך כאלוף.',
     en: 'Suffer now, and live the rest of your life as a champion.',
     author: 'מוחמד עלי', ref: 'ראיון, ספטמבר 1978',
