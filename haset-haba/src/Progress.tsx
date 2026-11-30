@@ -322,6 +322,10 @@ function ReportSheet({ onClose }: { onClose: () => void }) {
     const text = reportText(r)
     try {
       if (Capacitor.isNativePlatform()) { await Share.share({ title: r.title, text }); setStatus('נפתח תפריט השיתוף.') }
+      else if (navigator.share) {
+        try { await navigator.share({ title: r.title, text }); setStatus('נפתח תפריט השיתוף.') }
+        catch (e) { if ((e as Error)?.name !== 'AbortError') throw e }
+      }
       else { await navigator.clipboard.writeText(text); setStatus('הסיכום הועתק. אפשר להדביק בוואטסאפ.') }
     } catch { setStatus('ההעתקה לא הצליחה. אפשר לסמן את הטקסט ולהעתיק ידנית.') }
   }
@@ -335,7 +339,7 @@ function ReportSheet({ onClose }: { onClose: () => void }) {
           <ul className="report q">{r.questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
         </>
       )}
-      <button className="primary" onClick={send}>{Capacitor.isNativePlatform() ? 'שליחה למאמן' : 'העתקת הסיכום'}</button>
+      <button className="primary" onClick={send}>{Capacitor.isNativePlatform() || 'share' in navigator ? 'שליחה למאמן' : 'העתקת הסיכום'}</button>
       {status && <p className="st-msg" role="status">{status}</p>}
       <div className="ai-box">
         <h3>מאמן AI</h3>

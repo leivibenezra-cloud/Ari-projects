@@ -25,6 +25,12 @@ export async function deliver(name: string, blob: Blob, title: string): Promise<
     await Share.share({ title, files: [uri], dialogTitle: title })
     return 'shared'
   }
+  // iPhone (Safari / home-screen app): the share sheet can save to Files or send to WhatsApp
+  const file = new File([blob], name, { type: blob.type || 'application/octet-stream' })
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title }); return 'shared' }
+    catch (e) { if ((e as Error)?.name === 'AbortError') throw e }
+  }
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = name

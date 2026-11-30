@@ -144,7 +144,7 @@ export function LibrarySheet({ onClose, favoritesFirst = false }: { onClose: () 
               {!m.rights && (
                 <button className="link" disabled={sharing === m.id} onClick={async () => {
                   tap(); setSharing(m.id); setNote('')
-                  try { setNote((await shareMessage(m)) === 'shared' ? 'נשלח לשיתוף' : 'התמונה ירדה') } catch { setNote('לא הצלחתי ליצור תמונה') }
+                  try { setNote((await shareMessage(m)) === 'shared' ? 'נשלח לשיתוף' : 'התמונה ירדה') } catch (e) { setNote((e as Error)?.name === 'AbortError' ? '' : 'לא הצלחתי ליצור תמונה') }
                   setSharing(null)
                 }}><Icon name="share" size={16} />{sharing === m.id ? 'יוצר תמונה…' : 'שיתוף'}</button>
               )}

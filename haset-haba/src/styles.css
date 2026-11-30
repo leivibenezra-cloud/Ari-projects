@@ -536,7 +536,7 @@ main.with-rest { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom,
 .note-edit span { font-size: 0.75rem; color: var(--paper-2); }
 .note-edit textarea {
   width: 100%; resize: vertical; min-height: 64px; padding: 10px 12px; border: 0; border-radius: 2px; outline: none;
-  background: var(--ink-3); color: var(--paper); font: inherit; font-size: 0.9375rem; line-height: 1.45;
+  background: var(--ink-3); color: var(--paper); font: inherit; font-size: 1rem; line-height: 1.45;
 }
 .note-edit textarea:focus { box-shadow: inset 0 0 0 2px var(--cobalt); }
 .sheet-steppers { margin: 14px 0 4px; }
@@ -668,7 +668,7 @@ main.with-rest .ex-now .go { bottom: calc(var(--tab-h) + env(safe-area-inset-bot
 .meal-tools { display: flex; gap: 18px; }
 .danger-link { color: var(--danger); }
 .slot-add { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.slot-add input { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1.5px solid var(--rule); background: none; outline: none; font-size: 0.9375rem; }
+.slot-add input { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1.5px solid var(--rule); background: none; outline: none; font-size: 1rem; }
 .slot-add input:focus { border-bottom-color: var(--cobalt); }
 .st-inline select { min-height: 44px; border: 0; border-bottom: 2px solid var(--rule); background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; }
 .switch:disabled { opacity: 0.35; cursor: default; }

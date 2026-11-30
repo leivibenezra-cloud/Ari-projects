@@ -23,7 +23,7 @@ export function Settings({ onClose, children }: { onClose: () => void; children?
 
   const run = async (label: string, fn: () => Promise<string>) => {
     setBusy(true); setMsg(label)
-    try { setMsg(await fn()) } catch { setMsg('הפעולה לא הצליחה. נסה שוב.') }
+    try { setMsg(await fn()) } catch (e) { setMsg((e as Error)?.name === 'AbortError' ? 'בוטל.' : 'הפעולה לא הצליחה. נסה שוב.') }
     setBusy(false)
   }
 
