@@ -6,6 +6,9 @@ import { Group, Icon, Photo, Sheet, repsText, shortDate } from './ui'
 import { PHOTOS } from './photos'
 import { useUnits } from './units'
 import { LibrarySheet, Line as MLine, useMoment } from './motivation/ui'
+import { coachReport, reportText } from './coachReport'
+import { Capacitor } from '@capacitor/core'
+import { Share } from '@capacitor/share'
 import { achievements, bestLifts, groupSets, journey, totals, workouts, type BestLift } from './stats'
 
 type Point = { date: string; top: number }
@@ -19,6 +22,7 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
   const [view, setView] = useState<View>('numbers')
   const [open, setOpen] = useState<Line | null>(null)
   const [favs, setFavs] = useState(false)
+  const [report, setReport] = useState(false)
   const un = useUnits()
   const favCount = useStore((s) => s.motivation?.favorites.length ?? 0)
   const weekMsg = useMoment('week', 'progress')
@@ -133,6 +137,10 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
                 )}
               </>
             )}
+            <button className="set-row" onClick={() => { tap(); setReport(true) }}>
+              <span className="set-row-text">סיכום למאמן<small>14 הימים האחרונים, מוכן לשליחה בוואטסאפ</small></span>
+              <Icon name="share" size={18} />
+            </button>
             <button className="set-row" onClick={() => { tap(); setFavs(true) }}>
               <span className="set-row-text">ספריית המשפטים<small>חיפוש, קטגוריות, שמורים ושיתוף כתמונה</small></span>
               <span className="muted"><bdi>{favCount}</bdi> שמורים</span>
@@ -173,6 +181,7 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
       </div>
 
       {favs && <LibrarySheet onClose={() => setFavs(false)} favoritesFirst />}
+      {report && <ReportSheet onClose={() => setReport(false)} />}
 
       {open && (
         <Sheet title={`${open.name}, ${repsText(open.reps)}`} onClose={() => setOpen(null)}>
@@ -301,5 +310,37 @@ function Bars({ line }: { line: Line }) {
       </svg>
       <figcaption>{un.label}, מהאימון הראשון (מימין) לאחרון</figcaption>
     </figure>
+  )
+}
+
+/** Rule-based summary for the coach, plus an honest note about the AI coach. */
+function ReportSheet({ onClose }: { onClose: () => void }) {
+  const r = useMemo(() => coachReport(getState()), [])
+  const [status, setStatus] = useState('')
+  const send = async () => {
+    tap()
+    const text = reportText(r)
+    try {
+      if (Capacitor.isNativePlatform()) { await Share.share({ title: r.title, text }); setStatus('נפתח תפריט השיתוף.') }
+      else { await navigator.clipboard.writeText(text); setStatus('הסיכום הועתק. אפשר להדביק בוואטסאפ.') }
+    } catch { setStatus('ההעתקה לא הצליחה. אפשר לסמן את הטקסט ולהעתיק ידנית.') }
+  }
+  return (
+    <Sheet title="סיכום למאמן" onClose={onClose} action={<button className="text-btn strong" onClick={send}>שליחה</button>}>
+      <p className="fine top0">הסיכום נבנה מכללים פשוטים על מה שנרשם. הוא לא משנה את התוכנית ולא נותן עצות רפואיות.</p>
+      <ul className="report">{r.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      {r.questions.length > 0 && (
+        <>
+          <h3 className="group-head">שאלות שאפשר לשאול את המאמן</h3>
+          <ul className="report q">{r.questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
+        </>
+      )}
+      <button className="primary" onClick={send}>{Capacitor.isNativePlatform() ? 'שליחה למאמן' : 'העתקת הסיכום'}</button>
+      {status && <p className="st-msg" role="status">{status}</p>}
+      <div className="ai-box">
+        <h3>מאמן AI</h3>
+        <p>לא פעיל: לא הוגדר מפתח API. כשיוגדר, הוא יוכל להסביר תרגילים, לסכם את ההיסטוריה ולענות על שאלות על ההתקדמות, רק מתוך מה שנרשם. הוא לא ישנה את התוכנית של המאמן ולא ייתן אבחנות רפואיות.</p>
+      </div>
+    </Sheet>
   )
 }

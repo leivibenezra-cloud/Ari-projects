@@ -672,3 +672,9 @@ main.with-rest .ex-now .go { bottom: calc(var(--tab-h) + env(safe-area-inset-bot
 .slot-add input:focus { border-bottom-color: var(--cobalt); }
 .st-inline select { min-height: 44px; border: 0; border-bottom: 2px solid var(--rule); background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; }
 .switch:disabled { opacity: 0.35; cursor: default; }
+.report { list-style: none; margin: 10px 0 0; padding: 0; }
+.report li { padding: 10px 0; border-top: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.45; }
+.report.q li { color: var(--cobalt-ink); }
+.ai-box { margin-top: 26px; padding: 14px; border: 1px dashed var(--paper-3); display: grid; gap: 6px; }
+.ai-box h3 { font-family: var(--display); font-size: 1.75rem; line-height: 1; }
+.ai-box p { font-size: 0.8125rem; color: var(--paper-2); line-height: 1.5; }

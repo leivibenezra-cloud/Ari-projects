@@ -69,3 +69,12 @@ Output: android/app/build/outputs/apk/debug/app-debug.apk (debug-signed).
 - versionCode = GitHub run number. Local release build: decrypt the key, then
   SIGNING_KEY=... VERSION_CODE=n ./gradlew assembleRelease (delete android/release.keystore after).
 - Claude cannot set Actions secrets or read Actions runs through this environment's GitHub proxy.
+
+## Product evolution (2026-11-30) — read AUDIT.md section 5 first
+New modules: backup.ts (backup/restore/export), units.ts (kg/lb display only, stored kg), Settings.tsx,
+stats.ts (all progress numbers, pure), compare.ts (program diff), Meals.tsx, notify.ts (local reminders),
+coachReport.ts (rule-based summary), motivation/share.ts (1080x1350 PNG). Store schema = 2 (migrate()).
+Sessions keep `names` snapshots and `notes`; Day has `note`; State has settings, restTimer, meals, goals.
+Never select a fresh object in useStore (infinite render loop): select a slice, then useMemo.
+CSS class names are global: prefix new state classes (the week strip uses c-rest etc).
+Tests used during development live in the session scratchpad; the library check is `npm run check:motivation`.
