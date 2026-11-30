@@ -56,3 +56,16 @@ Output: android/app/build/outputs/apk/debug/app-debug.apk (debug-signed).
 - `npm run check:motivation` validates the library and the no-repeat rule.
 - Quote sites (wikisource, standardebooks, lexundria) are blocked here; quotes whose exact English
   wording was not read say so in `note`.
+
+## Building and releasing (2026-11-30)
+- Code lives in leivibenezra-cloud/my-proxy, branch `haset-haba-app`, folder `haset-haba/`.
+  The repo is PUBLIC: never put real names or private data in sample/seed files.
+- `.github/workflows/haset-haba-apk.yml` builds a signed release APK on every push to haset-haba/
+  (branches haset-haba-app and main) and publishes it as a GitHub Release (tag haset-haba-v1.0.<run>).
+  Download link for the phone: https://github.com/leivibenezra-cloud/my-proxy/releases/latest
+- Permanent signing key: android/release.keystore.enc (AES-256, pbkdf2 200k). The repository secret
+  HASET_HABA_SIGNING_KEY decrypts it and is also the keystore and key password (alias haset-haba).
+  The owner keeps a copy of that password; without it no update can install over the old app.
+- versionCode = GitHub run number. Local release build: decrypt the key, then
+  SIGNING_KEY=... VERSION_CODE=n ./gradlew assembleRelease (delete android/release.keystore after).
+- Claude cannot set Actions secrets or read Actions runs through this environment's GitHub proxy.

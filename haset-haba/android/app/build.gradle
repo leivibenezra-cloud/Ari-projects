@@ -7,8 +7,9 @@ android {
         applicationId "app.hasethaba.gym"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI sets VERSION_CODE to the build number, so every new APK installs over the previous one
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
+        versionName "1.0.${System.getenv("VERSION_CODE") ?: "0"}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,24 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing: the permanent key lives encrypted in android/release.keystore.enc.
+    // CI decrypts it to android/release.keystore with the HASET_HABA_SIGNING_KEY secret,
+    // which is also the keystore password. Never commit the decrypted file.
+    signingConfigs {
+        release {
+            def ks = rootProject.file("release.keystore")
+            if (ks.exists() && System.getenv("SIGNING_KEY")) {
+                storeFile ks
+                storeType "PKCS12"
+                storePassword System.getenv("SIGNING_KEY")
+                keyAlias "haset-haba"
+                keyPassword System.getenv("SIGNING_KEY")
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
