@@ -110,6 +110,8 @@ export function Workout({ program, onRest, onRecord }: {
         </nav>
       </div>
 
+      {day.note && <p className="note coach day-note"><span>הערת מאמן:</span> {day.note}</p>}
+
       {finished === total && <Summary day={day} sets={session?.sets ?? {}} />}
 
       {showMissed && missedMsg && (

@@ -20,6 +20,8 @@ export type Day = {
   /** "כוח כללי ורגליים" */
   focus: string
   exercises: Exercise[]
+  /** the coach's note for this day (typed in the app) */
+  note?: string
 }
 
 export type Program = {

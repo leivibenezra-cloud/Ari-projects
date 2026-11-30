@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { FoodImage, Meal, Program, Session, SetLog } from './model'
+import type { Day, Exercise, FoodImage, Meal, Program, Session, SetLog } from './model'
 import { exKey, todayKey } from './model'
 import { seedProgram } from './seed'
 import type { MotivationState } from './motivation/engine'
@@ -252,4 +252,65 @@ export function lastNote(s: State, name: string, reps: string): { date: string; 
 /** Heaviest weight logged for this exercise before today (0 if never). */
 export function bestBefore(s: State, name: string, reps: string) {
   return Math.max(0, ...historyOf(s, name, reps).flatMap((h) => h.sets.map((x) => x.w ?? 0)))
+}
+
+/* ---------- editing the plan; history always stays readable ---------- */
+
+function mapDay(s: State, programId: string, dayId: string, fn: (d: Day) => Day): State {
+  return {
+    ...s,
+    programs: s.programs.map((p) => (p.id !== programId ? p : { ...p, days: p.days.map((d) => (d.id === dayId ? fn(d) : d)) })),
+  }
+}
+
+export function saveExercise(programId: string, dayId: string, ex: Exercise) {
+  set((s) => mapDay(s, programId, dayId, (d) => ({
+    ...d,
+    exercises: d.exercises.some((x) => x.id === ex.id) ? d.exercises.map((x) => (x.id === ex.id ? ex : x)) : [...d.exercises, ex],
+  })))
+}
+
+/** Removes an exercise from the plan. Its logged sets stay: the name is copied into every
+ *  session that used it first, so progress and history still show it. */
+export function removeExercise(programId: string, dayId: string, exId: string) {
+  set((s) => {
+    const ex = s.programs.find((p) => p.id === programId)?.days.find((d) => d.id === dayId)?.exercises.find((e) => e.id === exId)
+    const sessions = !ex ? s.sessions : s.sessions.map((x) =>
+      x.programId === programId && x.dayId === dayId && x.sets[exId] && !x.names?.[exId]
+        ? { ...x, names: { ...(x.names ?? {}), [exId]: { name: ex.name, reps: ex.reps } } }
+        : x)
+    return mapDay({ ...s, sessions }, programId, dayId, (d) => ({ ...d, exercises: d.exercises.filter((e) => e.id !== exId) }))
+  })
+}
+
+export function moveExercise(programId: string, dayId: string, exId: string, by: -1 | 1) {
+  set((s) => mapDay(s, programId, dayId, (d) => {
+    const i = d.exercises.findIndex((e) => e.id === exId)
+    const j = i + by
+    if (i < 0 || j < 0 || j >= d.exercises.length) return d
+    const list = [...d.exercises]
+    ;[list[i], list[j]] = [list[j], list[i]]
+    return { ...d, exercises: list }
+  }))
+}
+
+export function setDayNote(programId: string, dayId: string, note: string) {
+  set((s) => mapDay(s, programId, dayId, (d) => ({ ...d, note: note.trim() || undefined })))
+}
+
+/** yyyy-mm-dd of each day in the current week, Sunday first. */
+export function weekDates(ref = new Date()) {
+  const start = new Date(ref)
+  start.setDate(ref.getDate() - ref.getDay())
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return todayKey(d) })
+}
+
+/** Dates this week on which a training day of this program got at least one set. */
+export function doneThisWeek(s: State, program: Program): Record<string, string> {
+  const dates = new Set(weekDates())
+  const out: Record<string, string> = {} // dayId -> date
+  for (const x of s.sessions) {
+    if (x.programId === program.id && dates.has(x.date) && Object.values(x.sets).some((l) => l.length)) out[x.dayId] = x.date
+  }
+  return out
 }

@@ -102,11 +102,23 @@ export function parseRows(rows: string[][], fallbackTitle: string): { program: P
       note: cell(c.note) || undefined,
     }
     if (!Number.isFinite(setsN)) warnings.push(`ב"${name}" לא מצאתי מספר סטים, שמתי 1.`)
+    else if (setsN > 12) warnings.push(`ב"${name}" כתובים ${setsN} סטים. הגבלתי ל־12.`)
     day.exercises.push(ex)
   }
 
   const kept = days.filter((d) => d.exercises.length)
   if (!kept.length) warnings.unshift('לא מצאתי תרגילים. צריך שורה עם הכותרת "תרגיל".')
+  // sanity checks: report, never silently fix
+  for (const d of days) if (!d.exercises.length) warnings.push(`ביום ${d.name} לא מצאתי תרגילים, והוא לא נכנס.`)
+  for (const d of kept) {
+    if (d.weekday == null) warnings.push(`לא זיהיתי איזה יום בשבוע זה "${d.name}". הוא ייכנס, אבל לא ייפתח לבד ביום שלו.`)
+    for (const e of d.exercises) {
+      if (e.weight != null && (e.weight <= 0 || e.weight > 500)) warnings.push(`ב"${e.name}" (יום ${d.name}) המשקל ${e.weight} נראה לא הגיוני. כדאי לבדוק מול המאמן.`)
+      if (!/^\d+(-\d+)?$/.test(e.reps)) warnings.push(`ב"${e.name}" (יום ${d.name}) מספר החזרות "${e.reps}" לא מספר. אפשר לתקן אחרי הייבוא.`)
+    }
+  }
+  const names = kept.map((d) => d.name)
+  for (const n of new Set(names)) if (names.filter((x) => x === n).length > 1) warnings.push(`יום ${n} מופיע יותר מפעם אחת בקובץ.`)
   return {
     program: { id: uid(), title: title || fallbackTitle, owner: owner || undefined, importedAt: Date.now(), days: kept },
     warnings,

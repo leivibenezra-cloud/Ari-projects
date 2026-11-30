@@ -545,3 +545,35 @@ main.with-rest { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom,
 /* the main action stays under the thumb: it sticks above the tab bar (or above the rest band) while its exercise is on screen */
 .ex-now .go { position: sticky; z-index: 4; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 10px); box-shadow: 0 10px 0 var(--ink-2), 0 -14px 22px var(--ink-2); }
 main.with-rest .ex-now .go { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 148px); }
+
+/* ---------- week upgrades ---------- */
+.wkstrip { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.wkstrip-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wkcell { display: grid; justify-items: center; gap: 6px; padding: 8px 0 10px; background: var(--ink-2); }
+.wkcell-name { font-size: 0.8125rem; font-weight: 700; color: var(--paper-2); }
+.wkcell-mark { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--paper-3); }
+.wkcell.c-rest { background: transparent; }
+.wkcell.c-rest .wkcell-mark { width: 10px; height: 2px; border-radius: 0; margin: 8px 0; box-shadow: none; background: var(--paper-3); }
+.wkcell.c-done .wkcell-mark { background: var(--paper); box-shadow: none; }
+.wkcell.c-missed .wkcell-mark { box-shadow: inset 0 0 0 2px var(--paper-3); opacity: 0.5; }
+.wkcell.is-today { box-shadow: inset 0 -3px 0 var(--cobalt); }
+.wkcell.is-today .wkcell-name { color: var(--paper); }
+.wkstrip-sum { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; }
+.wkstrip-sum bdi:first-child { font-family: var(--display); font-size: 2.5rem; line-height: 0.9; }
+.wkstrip-sum span { font-size: 0.75rem; color: var(--paper-2); line-height: 1.4; }
+.compare-row { margin-top: 14px; border-bottom: 1px solid var(--rule); }
+.wk-done { font-size: 0.75rem; font-weight: 700; color: var(--cobalt-ink); }
+.note.coach { margin-top: 14px; }
+.day-note { margin: 0 var(--gut-r) 14px var(--gut); }
+.wk-edit-row { display: flex; align-items: center; gap: 4px; min-height: 58px; }
+.wk-edit-row .wk-ex-name { flex: 1; min-width: 0; }
+.icon-btn { display: grid; place-items: center; min-width: 40px; height: 40px; color: var(--paper-2); background: var(--ink-3); border-radius: 2px; }
+.icon-btn:disabled { opacity: 0.3; }
+.icon-btn.danger { color: #fff; background: #b3261e; padding: 0 10px; font-weight: 700; font-size: 0.875rem; }
+.wk-edit-tools { display: grid; gap: 12px; padding-top: 12px; }
+.wk-edit-toggle { margin-top: 4px; }
+.changes { list-style: none; margin: 0; padding: 0; }
+.chg { padding: 10px 0 10px 0; border-top: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.4; padding-inline-start: 14px; position: relative; }
+.chg::before { content: ''; position: absolute; inset-inline-start: 0; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--paper-3); }
+.chg.up::before, .chg.added::before { background: var(--cobalt-ink); }
+.chg.down::before, .chg.removed::before { background: var(--danger); }

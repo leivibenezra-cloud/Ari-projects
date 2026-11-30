@@ -10,6 +10,8 @@ import { Photo, Sheet } from '../ui'
 import { PHOTOS } from '../photos'
 import { useUnits } from '../units'
 
+const NONE: string[] = []
+
 /** Picks a message for a moment after render (never during it) and keeps it while `key` holds. */
 /** Moments still shown in quiet mode: the daily line, the finish, and the gentle return. */
 const QUIET_OK: Ctx[] = ['open', 'workout', 'missed']
@@ -89,7 +91,7 @@ export function RecordMoment({ name, weight, msg, onClose }: { name: string; wei
 }
 
 export function FavoritesSheet({ onClose }: { onClose: () => void }) {
-  const ids = useStore((s) => s.motivation?.favorites ?? [])
+  const ids = useStore((s) => s.motivation?.favorites ?? NONE)
   const list = ids.map(msgById).filter(Boolean) as Msg[]
   return (
     <Sheet title="משפטים ששמרת" onClose={onClose}>
