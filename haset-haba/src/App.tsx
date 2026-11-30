@@ -12,7 +12,7 @@ import { Food } from './Food'
 import { Progress } from './Progress'
 import { Settings } from './Settings'
 import { Icon, Photo, RestBar } from './ui'
-import { beep, cancelRestEnd, done, scheduleRestEnd, tap } from './native'
+import { askNotifyOnce, beep, cancelRestEnd, done, scheduleRestEnd, tap } from './native'
 import type { Msg } from './motivation/library'
 import { daily, msgById } from './motivation/engine'
 import { Line, RecordMoment } from './motivation/ui'
@@ -35,6 +35,7 @@ export default function App() {
   const closeOpening = useCallback(() => {
     try { localStorage.setItem('haset-haba:opened', todayKey()) } catch { /* fine */ }
     setOpening(false)
+    askNotifyOnce()
   }, [])
   // the rest timer lives in the store, so it survives closing the app; expired timers are dropped
   const restTimer = useStore((s) => s.restTimer)
@@ -104,6 +105,12 @@ export default function App() {
             tap()
             const endsAt = rest.endsAt + 30000
             setRest({ ...rest, endsAt, total: rest.total + 30 })
+            scheduleRestEnd(endsAt, rest.next)
+          }}
+          onSub={() => {
+            tap()
+            const endsAt = Math.max(Date.now() + 1000, rest.endsAt - 15000)
+            setRest({ ...rest, endsAt })
             scheduleRestEnd(endsAt, rest.next)
           }}
           onEnd={() => {

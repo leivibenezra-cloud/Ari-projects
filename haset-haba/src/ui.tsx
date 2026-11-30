@@ -162,7 +162,7 @@ export function Sheet({ title, onClose, action, children }: {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-export function RestBar(p: { endsAt: number; total: number; next: string; msg?: { he: string } | null; onSkip: () => void; onAdd: () => void; onEnd: () => void }) {
+export function RestBar(p: { endsAt: number; total: number; next: string; msg?: { he: string } | null; onSkip: () => void; onAdd: () => void; onSub: () => void; onEnd: () => void }) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 250)
@@ -186,7 +186,8 @@ export function RestBar(p: { endsAt: number; total: number; next: string; msg?: 
           {p.msg && <p className="rest-msg">{p.msg.he}</p>}
           <p className="rest-next">{p.next}</p>
           <div className="rest-btns">
-            <button className="rest-btn" onClick={p.onAdd}>+30 שנ׳</button>
+            <button className="rest-btn" onClick={p.onSub} aria-label="להוריד 15 שניות"><bdi dir="ltr">−15</bdi></button>
+            <button className="rest-btn" onClick={p.onAdd} aria-label="להוסיף 30 שניות"><bdi dir="ltr">+30</bdi></button>
             <button className="rest-btn strong" onClick={p.onSkip}>דילוג</button>
           </div>
         </div>

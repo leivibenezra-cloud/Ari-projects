@@ -509,3 +509,39 @@ main.with-rest { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom,
 .reduce-motion .photo img { clip-path: none; transform: none; }
 .reduce-motion .rest-fill { animation-duration: var(--dur) !important; }
 .settings-screen .top-bar .icon { transform: scaleX(-1); }
+
+/* ---------- workout upgrades ---------- */
+.jump { display: flex; align-items: center; gap: 12px; margin: 12px 0 16px; }
+.jump-row { flex: 1; display: flex; gap: 3px; min-width: 0; }
+.jump-row button {
+  flex: 1; min-width: 0; height: 30px; display: grid; place-items: center; background: var(--ink-3);
+  color: var(--paper-3); font-size: 0.75rem; font-weight: 700; transition: background-color 200ms, transform 120ms var(--out);
+}
+.jump-row button.part { box-shadow: inset 0 -3px 0 var(--paper-3); }
+.jump-row button.on { background: var(--paper); color: var(--ink); }
+.jump-row button.now { background: var(--cobalt); color: #fff; }
+.jump-row button:active { transform: scale(0.92); }
+.jump-label { display: grid; justify-items: end; line-height: 1; }
+.jump-label bdi { font-family: var(--display); font-size: 1.75rem; }
+.jump-label small { font-size: 0.6875rem; color: var(--paper-2); margin-top: 2px; direction: ltr; }
+
+.set { position: relative; }
+.set.on { cursor: pointer; }
+.set.record { box-shadow: inset 0 0 0 2px var(--cobalt); }
+.set-rec { position: absolute; top: 3px; inset-inline-end: 4px; font-size: 0.5625rem; font-weight: 800; color: var(--cobalt); letter-spacing: 0.04em; }
+.foot-btns { display: flex; gap: 16px; }
+.note span { font-weight: 700; color: var(--paper); }
+.note.mine { border-inline-start-color: var(--cobalt); }
+.note-edit { display: grid; gap: 6px; }
+.note-edit span { font-size: 0.75rem; color: var(--paper-2); }
+.note-edit textarea {
+  width: 100%; resize: vertical; min-height: 64px; padding: 10px 12px; border: 0; border-radius: 2px; outline: none;
+  background: var(--ink-3); color: var(--paper); font: inherit; font-size: 0.9375rem; line-height: 1.45;
+}
+.note-edit textarea:focus { box-shadow: inset 0 0 0 2px var(--cobalt); }
+.sheet-steppers { margin: 14px 0 4px; }
+.rest-btns { grid-template-columns: 0.8fr 0.8fr 1fr; }
+
+/* the main action stays under the thumb: it sticks above the tab bar (or above the rest band) while its exercise is on screen */
+.ex-now .go { position: sticky; z-index: 4; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 10px); box-shadow: 0 10px 0 var(--ink-2), 0 -14px 22px var(--ink-2); }
+main.with-rest .ex-now .go { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 148px); }

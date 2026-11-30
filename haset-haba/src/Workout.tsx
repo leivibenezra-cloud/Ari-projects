@@ -1,10 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { Day, Exercise, Program, SetLog } from './model'
 import { groupOf } from './model'
-import { getState, historyOf, logSet, sessionFor, undoSet, useStore } from './store'
+import { bestBefore, editSet, getState, historyOf, lastNote, logSet, sessionFor, setExerciseNote, undoSet, useStore } from './store'
 import { tap } from './native'
 import { headerFor } from './photos'
-import { Group, Icon, Kg, Photo, ago, repsText, setsText } from './ui'
+import { Group, Icon, Kg, Photo, Sheet, ago, repsText, setsText } from './ui'
 import { useUnits } from './units'
 import { todayKey } from './model'
 import type { Msg } from './motivation/library'
@@ -17,6 +17,9 @@ export function pickDay(p: Program): Day | null {
 }
 
 const two = (n: number) => String(n).padStart(2, '0')
+
+/** One full-screen record moment per day, across tab switches. */
+let recordDay = ''
 const weekOf = (t: string) => t.match(/שבוע\s*(\d+)/)?.[1]
 
 export function Workout({ program, onRest, onRecord }: {
@@ -26,7 +29,7 @@ export function Workout({ program, onRest, onRecord }: {
 }) {
   const todays = pickDay(program)
   const [dayId, setDayId] = useState(todays?.id ?? program.days[0]?.id)
-  useEffect(() => { setDayId(pickDay(program)?.id ?? program.days[0]?.id) }, [program])
+  useEffect(() => { setDayId(pickDay(program)?.id ?? program.days[0]?.id) }, [program.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const day = program.days.find((d) => d.id === dayId) ?? program.days[0]
   const session = useStore((s) => (day ? sessionFor(s, program.id, day.id) : undefined))
   const [open, setOpen] = useState<string | null>(null)
@@ -43,7 +46,6 @@ export function Workout({ program, onRest, onRecord }: {
   const missed = useMemo(() => missedDay(program, sessions), [program, sessions])
   const showMissed = !!missed && mot?.missedAck !== todayKey() && !started
   const missedMsg = useMoment('missed', missed ?? '', showMissed)
-  const recordShown = useRef('') // one full-screen record moment per day at most
 
   if (!day) return null
   const doneOf = (e: Exercise) => session?.sets[e.id]?.length ?? 0
@@ -86,14 +88,26 @@ export function Workout({ program, onRest, onRecord }: {
             </button>
           ))}
         </div>
-        <div className="ticks" aria-label={`${finished} מתוך ${total} תרגילים`}>
-          <span className="ticks-row" aria-hidden>
-            {day.exercises.map((e) => (
-              <i key={e.id} className={doneOf(e) >= e.sets ? 'on' : e.id === active ? 'now' : ''} />
-            ))}
+        <nav className="jump" aria-label="מעבר מהיר בין תרגילים">
+          <span className="jump-row">
+            {day.exercises.map((e, i) => {
+              const st = doneOf(e) >= e.sets ? 'on' : e.id === active ? 'now' : doneOf(e) > 0 ? 'part' : ''
+              return (
+                <button
+                  key={e.id}
+                  className={st}
+                  aria-current={e.id === active ? 'step' : undefined}
+                  aria-label={`תרגיל ${i + 1}: ${e.name}${st === 'on' ? ', בוצע' : ''}`}
+                  onClick={() => { tap(); setOpen(e.id) }}
+                ><bdi>{i + 1}</bdi></button>
+              )
+            })}
           </span>
-          <span className="ticks-label"><bdi>{two(finished)}</bdi>/<bdi>{two(total)}</bdi></span>
-        </div>
+          <span className="jump-label">
+            <bdi>{Math.round((day.exercises.reduce((a, e) => a + Math.min(doneOf(e), e.sets), 0) / Math.max(1, day.exercises.reduce((a, e) => a + e.sets, 0))) * 100)}%</bdi>
+            <small><bdi>{finished}</bdi>/<bdi>{total}</bdi></small>
+          </span>
+        </nav>
       </div>
 
       {finished === total && <Summary day={day} sets={session?.sets ?? {}} />}
@@ -119,15 +133,15 @@ export function Workout({ program, onRest, onRecord }: {
             onLog={(log) => {
               const label = nextLabel(e)
               // personal record: heavier than anything logged before for this exercise and rep target
-              const before = historyOf(getState(), e.name, e.reps).flatMap((h) => h.sets)
-              const best = Math.max(0, ...before.map((x) => x.w ?? 0), ...(session?.sets[e.id] ?? []).map((x) => x.w ?? 0))
-              const isRecord = !recovery && log.w != null && before.length > 0 && log.w > best
+              const hadHistory = historyOf(getState(), e.name, e.reps).length > 0
+              const best = Math.max(bestBefore(getState(), e.name, e.reps), ...(session?.sets[e.id] ?? []).map((x) => x.w ?? 0))
+              const isRecord = !recovery && log.w != null && hadHistory && log.w > best
               logSet(program.id, day.id, e.id, log)
               const left = e.sets - doneOf(e) - 1
               if (left <= 0) setOpen(null)
               let bandMsg: Msg | null = null
-              if (isRecord && recordShown.current !== todayKey()) {
-                recordShown.current = todayKey()
+              if (isRecord && recordDay !== todayKey()) {
+                recordDay = todayKey()
                 onRecord(e.name, log.w!, say('pr', e.id))
               } else if (isRecord) bandMsg = say('pr', e.id)
               if (left > 0 || day.exercises.some((x) => x.id !== e.id && doneOf(x) < x.sets)) {
@@ -135,6 +149,9 @@ export function Workout({ program, onRest, onRecord }: {
               }
             }}
             onUndo={() => { tap(); undoSet(program.id, day.id, e.id) }}
+            onEdit={(i, patch) => editSet(program.id, day.id, e.id, i, patch)}
+            note={session?.notes?.[e.id] ?? ''}
+            onNote={(t) => setExerciseNote(program.id, day.id, e.id, t)}
           />
         ))}
       </ol>
@@ -151,6 +168,9 @@ const ExerciseRow = memo(function ExerciseRow(props: {
   onToggle: () => void
   onLog: (l: SetLog) => void
   onUndo: () => void
+  onEdit: (index: number, patch: Partial<SetLog>) => void
+  note: string
+  onNote: (text: string) => void
 }) {
   const { ex, logs = [], open } = props
   const g = groupOf(ex.name)
@@ -164,6 +184,16 @@ const ExerciseRow = memo(function ExerciseRow(props: {
   useEffect(() => { setW(lastW) }, [lastW])
 
   const log = () => { tap(); props.onLog({ w, r: r || ex.reps, t: Date.now() }) }
+  const best = useMemo(() => bestBefore(getState(), ex.name, ex.reps), [ex.name, ex.reps])
+  const prevNote = useMemo(() => lastNote(getState(), ex.name, ex.reps), [ex.name, ex.reps])
+  const [editing, setEditing] = useState<number | null>(null)
+  const [noteOpen, setNoteOpen] = useState(false)
+  // a set is a record if it beat everything before today and every earlier set today
+  const isRecordSet = (i: number) => {
+    const wv = logs[i]?.w
+    if (wv == null || best <= 0) return false
+    return wv > Math.max(best, ...logs.slice(0, i).map((x) => x.w ?? 0))
+  }
 
   const setMsg = useMoment('set', `${ex.id}-${done}`, open && done > 0 && !complete)
 
@@ -215,13 +245,14 @@ const ExerciseRow = memo(function ExerciseRow(props: {
           return (
             <button
               key={i}
-              className={`set${l ? ' on' : ''}${next ? ' next' : ''}`}
-              disabled={!next}
-              onClick={log}
-              aria-label={l ? `סט ${i + 1}: ${l.r} חזרות${l.w != null ? ` ב־${un.show(l.w)} ${un.label}` : ''}` : `סט ${i + 1}`}
+              className={`set${l ? ' on' : ''}${next ? ' next' : ''}${l && isRecordSet(i) ? ' record' : ''}`}
+              disabled={!next && !l}
+              onClick={() => (l ? (tap(), setEditing(i)) : log())}
+              aria-label={l ? `סט ${i + 1}: ${l.r} חזרות${l.w != null ? ` ב־${un.show(l.w)} ${un.label}` : ''}. נגיעה לעריכה` : `סט ${i + 1}`}
             >
               <bdi className="set-n">{i + 1}</bdi>
               {l && <bdi className="set-did" dir="ltr">{l.w != null ? `${un.show(l.w)}×${l.r}` : `×${l.r}`}</bdi>}
+              {l && isRecordSet(i) && <span className="set-rec">שיא</span>}
             </button>
           )
         })}
@@ -248,9 +279,29 @@ const ExerciseRow = memo(function ExerciseRow(props: {
             <bdi key={i} className="prev-set" dir="ltr">{s.w != null ? `${un.show(s.w)}×${s.r}` : `×${s.r}`}</bdi>
           ))}</> : 'אין עדיין אימון קודם בתרגיל הזה.'}
         </p>
-        {done > 0 && <button className="link" onClick={props.onUndo}><Icon name="undo" size={16} />ביטול הסט האחרון</button>}
+        <span className="foot-btns">
+          <button className="link" onClick={() => { tap(); setNoteOpen((v) => !v) }}><Icon name="edit" size={16} />{props.note ? 'ההערה שלי' : 'הערה'}</button>
+          {done > 0 && <button className="link" onClick={props.onUndo}><Icon name="undo" size={16} />ביטול הסט האחרון</button>}
+        </span>
       </div>
-      {ex.note && <p className="note">{ex.note}</p>}
+      {ex.note && <p className="note"><span>מהמאמן:</span> {ex.note}</p>}
+      {prevNote && !noteOpen && <p className="note mine"><span>כתבת {ago(prevNote.date)}:</span> {prevNote.text}</p>}
+      {noteOpen && (
+        <label className="note-edit" htmlFor={`note-${ex.id}`}>
+          <span>הערה שלי לתרגיל הזה (תופיע לי בפעם הבאה)</span>
+          <textarea id={`note-${ex.id}`} rows={2} defaultValue={props.note} maxLength={240}
+            placeholder="למשל: אחיזה רחבה יותר, הכתף הימנית מרגישה"
+            onBlur={(e) => props.onNote(e.target.value)} />
+        </label>
+      )}
+      {editing != null && logs[editing] && (
+        <SetEditor
+          index={editing}
+          log={logs[editing]}
+          onClose={() => setEditing(null)}
+          onSave={(patch) => { props.onEdit(editing, patch); setEditing(null) }}
+        />
+      )}
     </li>
   )
 })
@@ -294,5 +345,23 @@ function Summary({ day, sets }: { day: Day; sets: Record<string, SetLog[]> }) {
       <p className="finished-note">משקל כפול חזרות, מכל הסטים שסימנת.</p>
       {msg && <Line msg={msg} size="lg" />}
     </section>
+  )
+}
+
+/** Fix a set after the fact: weight and reps change, the original time stays. */
+function SetEditor({ index, log, onClose, onSave }: { index: number; log: SetLog; onClose: () => void; onSave: (p: Partial<SetLog>) => void }) {
+  const un = useUnits()
+  const [w, setW] = useState<number | null>(log.w)
+  const [r, setR] = useState<number | null>(parseInt(log.r, 10) || null)
+  const save = () => { tap(); onSave({ w, r: r != null ? String(r) : log.r }) }
+  return (
+    <Sheet title={`תיקון סט ${index + 1}`} onClose={onClose} action={<button className="text-btn strong" onClick={save}>שמירה</button>}>
+      <p className="group-foot">נרשם ב־<bdi>{new Date(log.t).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</bdi>. השעה נשארת כמו שהיא.</p>
+      <div className="steppers sheet-steppers">
+        <Stepper label={`משקל, ${un.label}`} value={w != null ? un.show(w) : null} step={un.step} onChange={(v) => setW(v != null ? un.toKg(v) : null)} placeholder="—" />
+        <Stepper label="חזרות" value={r} step={1} onChange={setR} placeholder={log.r} />
+      </div>
+      <button className="primary" onClick={save}>שמירת התיקון</button>
+    </Sheet>
   )
 }

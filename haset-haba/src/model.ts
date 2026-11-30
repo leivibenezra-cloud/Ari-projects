@@ -42,6 +42,8 @@ export type Session = {
   sets: Record<string, SetLog[]>
   /** exercise id -> name and rep target at the time of logging (schema 2+) */
   names?: Record<string, { name: string; reps: string }>
+  /** exercise id -> the trainee's own note from this workout */
+  notes?: Record<string, string>
 }
 
 export type FoodImage = { id: string; addedAt: number }

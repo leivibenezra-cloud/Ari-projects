@@ -39,17 +39,24 @@ export function beep() {
 }
 
 const REST_ID = 7001
-let asked = false
+
+/** Asked once, right after the opening screen, so the system prompt never interrupts a set. */
+export async function askNotifyOnce() {
+  if (!native) return
+  try {
+    if (localStorage.getItem('haset-haba:notify-asked')) return
+    localStorage.setItem('haset-haba:notify-asked', '1')
+    const p = await LocalNotifications.checkPermissions()
+    if (p.display === 'prompt' || p.display === 'prompt-with-rationale') await LocalNotifications.requestPermissions()
+  } catch { /* not available */ }
+}
 
 /** So the rest still ends with a buzz when the screen is locked. */
 export async function scheduleRestEnd(at: number, next: string) {
   if (!native) return
   try {
-    if (!asked) {
-      asked = true
-      const p = await LocalNotifications.checkPermissions()
-      if (p.display !== 'granted') await LocalNotifications.requestPermissions()
-    }
+    // never prompt mid-workout: permission is asked once when the app opens (askNotifyOnce)
+    if ((await LocalNotifications.checkPermissions()).display !== 'granted') return
     await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] })
     await LocalNotifications.schedule({
       notifications: [{

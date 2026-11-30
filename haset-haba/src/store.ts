@@ -222,3 +222,34 @@ export function editSet(programId: string, dayId: string, exId: string, index: n
 export function setRestTimer(t: RestTimer | null) {
   set((s) => ({ ...s, restTimer: t }))
 }
+
+/** The trainee's own note on an exercise in today's workout (creates the session if needed). */
+export function setExerciseNote(programId: string, dayId: string, exId: string, text: string) {
+  const date = todayKey()
+  set((s) => {
+    const existing = sessionFor(s, programId, dayId, date)
+    const notes = { ...(existing?.notes ?? {}), [exId]: text }
+    if (!text.trim()) delete notes[exId]
+    const sess: Session = existing ? { ...existing, notes } : { date, programId, dayId, sets: {}, notes }
+    return { ...s, sessions: [sess, ...s.sessions.filter((x) => x !== existing)] }
+  })
+}
+
+/** Last note written on this exercise (by name + reps) before today. */
+export function lastNote(s: State, name: string, reps: string): { date: string; text: string } | null {
+  const key = exKey(name, reps)
+  const today = todayKey()
+  const list = [...s.sessions].filter((x) => x.date !== today && x.notes).sort((a, b) => (a.date < b.date ? 1 : -1))
+  for (const sess of list) {
+    for (const [id, text] of Object.entries(sess.notes ?? {})) {
+      const n = exInfo(s, sess, id)
+      if (n && exKey(n.name, n.reps) === key && text.trim()) return { date: sess.date, text }
+    }
+  }
+  return null
+}
+
+/** Heaviest weight logged for this exercise before today (0 if never). */
+export function bestBefore(s: State, name: string, reps: string) {
+  return Math.max(0, ...historyOf(s, name, reps).flatMap((h) => h.sets.map((x) => x.w ?? 0)))
+}
