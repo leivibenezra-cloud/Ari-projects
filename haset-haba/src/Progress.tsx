@@ -4,16 +4,18 @@ import { useStore } from './store'
 import { tap } from './native'
 import { Group, Icon, Photo, Sheet, repsText, shortDate } from './ui'
 import { PHOTOS } from './photos'
+import { useUnits } from './units'
 import { FavoritesSheet, Line as MLine, useMoment } from './motivation/ui'
 
 type Point = { date: string; top: number }
 type Line = { name: string; reps: string; pts: Point[] }
 
-export function Progress() {
+export function Progress({ onSettings }: { onSettings: () => void }) {
   const sessions = useStore((s) => s.sessions)
   const programs = useStore((s) => s.programs)
   const [open, setOpen] = useState<Line | null>(null)
   const [favs, setFavs] = useState(false)
+  const un = useUnits()
   const favCount = useStore((s) => s.motivation?.favorites.length ?? 0)
   const weekMsg = useMoment('week', 'progress')
 
@@ -41,6 +43,7 @@ export function Progress() {
 
   return (
     <div className="progress-screen">
+      <button className="gear floating" aria-label="הגדרות" onClick={() => { tap(); onSettings() }}><Icon name="gear" size={22} /></button>
       <header className="p-hero">
         <Photo photo={PHOTOS.progress} className="p-hero-photo" eager />
         <div className="p-hero-text">
@@ -85,7 +88,7 @@ export function Progress() {
                       {l.pts.length > 1 && diff !== 0 && (
                         <span className={`p-diff${diff > 0 ? ' up' : ''}`}><bdi dir="ltr">{diff > 0 ? '+' : '−'}{Math.abs(diff)}</bdi></span>
                       )}
-                      <span className="p-top"><bdi>{l.pts.at(-1)!.top}</bdi><small>ק״ג</small></span>
+                      <span className="p-top"><bdi>{un.show(l.pts.at(-1)!.top)}</bdi><small>{un.label}</small></span>
                     </button>
                   </li>
                 )
@@ -102,7 +105,7 @@ export function Progress() {
           <Bars line={open} />
           <ul className="group">
             {[...open.pts].reverse().map((p) => (
-              <li key={p.date} className="kv"><bdi className="num">{shortDate(p.date)}</bdi><span><bdi className="num">{p.top}</bdi> ק״ג</span></li>
+              <li key={p.date} className="kv"><bdi className="num">{shortDate(p.date)}</bdi><span><bdi className="num">{un.show(p.top)}</bdi> {un.label}</span></li>
             ))}
           </ul>
         </Sheet>
@@ -113,6 +116,7 @@ export function Progress() {
 
 /** Top weight per workout. Oldest on the right, as Hebrew reads. */
 function Bars({ line }: { line: Line }) {
+  const un = useUnits()
   const pts = line.pts.slice(-10)
   const max = Math.max(...pts.map((p) => p.top))
   const floor = 0 // bars start at zero so their heights stay honest
@@ -130,13 +134,13 @@ function Bars({ line }: { line: Line }) {
           return (
             <g key={p.date} className={last ? 'last' : ''}>
               <rect x={cx - bw / 2} y={y(p.top)} width={bw} height={H - bottom - y(p.top)} rx="6" />
-              <text x={cx} y={y(p.top) - 6} textAnchor="middle" className="val">{p.top}</text>
+              <text x={cx} y={y(p.top) - 6} textAnchor="middle" className="val">{un.show(p.top)}</text>
               <text x={cx} y={H - 6} textAnchor="middle" className="lab">{shortDate(p.date)}</text>
             </g>
           )
         })}
       </svg>
-      <figcaption>ק״ג, מהאימון הראשון (מימין) לאחרון</figcaption>
+      <figcaption>{un.label}, מהאימון הראשון (מימין) לאחרון</figcaption>
     </figure>
   )
 }

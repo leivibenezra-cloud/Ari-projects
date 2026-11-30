@@ -1,15 +1,20 @@
 import { Capacitor } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { LocalNotifications } from '@capacitor/local-notifications'
+import { getState } from './store'
+
+const vibrate = () => getState().settings?.vibration !== false
 
 const native = Capacitor.isNativePlatform()
 
 export function tap() {
+  if (!vibrate()) return
   if (native) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
   else navigator.vibrate?.(8)
 }
 
 export function done() {
+  if (!vibrate()) return
   if (native) Haptics.notification({ type: NotificationType.Success }).catch(() => {})
   else navigator.vibrate?.([60, 80, 60])
 }

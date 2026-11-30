@@ -31,7 +31,7 @@ export type Program = {
   days: Day[]
 }
 
-export type SetLog = { w: number | null; r: string; t: number }
+export type SetLog = { w: number | null; r: string; t: number; /** when it was corrected after the fact */ edited?: number }
 
 export type Session = {
   /** yyyy-mm-dd */
@@ -40,9 +40,18 @@ export type Session = {
   dayId: string
   /** exercise id -> sets done */
   sets: Record<string, SetLog[]>
+  /** exercise id -> name and rep target at the time of logging (schema 2+) */
+  names?: Record<string, { name: string; reps: string }>
 }
 
 export type FoodImage = { id: string; addedAt: number }
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+export const MEAL_SLOTS: { id: MealSlot; label: string }[] = [
+  { id: 'breakfast', label: 'בוקר' }, { id: 'lunch', label: 'צהריים' }, { id: 'dinner', label: 'ערב' }, { id: 'snack', label: 'ביניים' },
+]
+/** A meal on a given day: what the coach's menu says (typed by the user), not computed nutrition. */
+export type Meal = { id: string; slot: MealSlot; text: string; note?: string; done?: boolean; photo?: string }
 
 export const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 

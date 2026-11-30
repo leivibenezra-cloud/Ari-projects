@@ -5,7 +5,6 @@ import { parseFile } from './parse'
 import { set, useStore } from './store'
 import { Group, Icon, Photo, Sheet, Target, repsText, setsText, shortDate } from './ui'
 import { detailFor } from './photos'
-import { setRecovery } from './motivation/engine'
 import { tap } from './native'
 
 const weekOf = (t: string) => t.match(/שבוע\s*(\d+)/)?.[1]
@@ -76,19 +75,17 @@ export function ImportButton({ children, className }: { children: React.ReactNod
   )
 }
 
-export function Plan({ program }: { program: Program }) {
+export function Plan({ program, onSettings }: { program: Program; onSettings: () => void }) {
   const programs = useStore((s) => s.programs)
-  const rest = useStore((s) => s.rest)
-  const sound = useStore((s) => s.sound)
-  const recovery = useStore((s) => s.motivation?.recovery ?? false)
   const [edit, setEdit] = useState<{ dayId: string; ex: Exercise } | null>(null)
   const [older, setOlder] = useState(false)
   const week = weekOf(program.title)
 
   return (
     <div className="screen week">
-      <div className="top-bar">
+      <div className="top-bar split">
         <ImportButton className="link strong"><Icon name="doc" size={19} />ייבוא אקסל מהמאמן</ImportButton>
+        <button className="gear" aria-label="הגדרות" onClick={() => { tap(); onSettings() }}><Icon name="gear" size={22} /></button>
       </div>
       <header className="wk-head">
         {week ? (
@@ -129,37 +126,16 @@ export function Plan({ program }: { program: Program }) {
       ))}
 
       <section className="wk-settings">
-        <h2 className="section-label">הגדרות</h2>
         {programs.length > 1 && (
           <button className="set-row" onClick={() => { tap(); setOlder(true) }}>
             <span>שבועות קודמים</span>
             <span className="muted"><bdi>{programs.length - 1}</bdi></span>
           </button>
         )}
-        <div className="set-row col">
-          <span>מנוחה בין סטים</span>
-          <div className="choice" role="radiogroup" aria-label="זמן מנוחה">
-            {[60, 90, 120, 180].map((s) => (
-              <button key={s} role="radio" aria-checked={rest === s} onClick={() => { tap(); set((x) => ({ ...x, rest: s })) }}>
-                {s < 120 ? <><bdi>{s}</bdi> שנ׳</> : <><bdi>{s / 60}</bdi> דק׳</>}
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="set-row">
-          <span>צליל כשהמנוחה נגמרת</span>
-          <input type="checkbox" role="switch" className="switch" checked={sound} onChange={(e) => { tap(); set((x) => ({ ...x, sound: e.target.checked })) }} />
-        </label>
-        <label className="set-row">
-          <span className="set-row-text">
-            מצב החלמה או פציעה
-            <small>רק משפטים רגועים, בלי "עוד חזרה" ובלי חגיגות שיא. מתאים לימים שהגוף צריך זהירות.</small>
-          </span>
-          <input type="checkbox" role="switch" className="switch" checked={recovery} onChange={(e) => { tap(); setRecovery(e.target.checked) }} />
-        </label>
         <p className="fine">
           תוכנית חדשה: שומרים את קובץ האקסל מהוואטסאפ ולוחצים על "ייבוא אקסל מהמאמן" למעלה.
           האפליקציה מזהה שורות שמתחילות ב"יום" ושורת כותרת עם תרגיל, משקל, סטים וחזרות.
+          התוכנית הקודמת וכל מה שנרשם בה נשמרים.
         </p>
       </section>
 

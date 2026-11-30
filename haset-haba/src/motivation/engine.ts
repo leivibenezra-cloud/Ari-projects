@@ -23,7 +23,8 @@ export type MotivationState = {
 
 export const emptyMotivation = (): MotivationState => ({ seen: [], favorites: [], recovery: false })
 
-const mot = () => getState().motivation ?? emptyMotivation()
+/** Recovery mode now lives in settings.motivation; the old flag is kept in sync for older data. */
+const mot = (): MotivationState => ({ ...(getState().motivation ?? emptyMotivation()), recovery: getState().settings?.motivation === 'recovery' })
 
 /** Small stable hash so a date always maps to the same daily message. */
 function hash(s: string) {
@@ -87,7 +88,7 @@ export function toggleFavorite(id: string) {
 }
 
 export function setRecovery(on: boolean) {
-  set((s) => ({ ...s, motivation: { ...(s.motivation ?? emptyMotivation()), recovery: on } }))
+  set((s) => ({ ...s, settings: { ...s.settings, motivation: on ? 'recovery' : 'normal' }, motivation: { ...(s.motivation ?? emptyMotivation()), recovery: on } }))
 }
 
 export function ackMissed() {

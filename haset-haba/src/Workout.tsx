@@ -4,7 +4,8 @@ import { groupOf } from './model'
 import { getState, historyOf, logSet, sessionFor, undoSet, useStore } from './store'
 import { tap } from './native'
 import { headerFor } from './photos'
-import { Group, Icon, Photo, ago, repsText, setsText } from './ui'
+import { Group, Icon, Kg, Photo, ago, repsText, setsText } from './ui'
+import { useUnits } from './units'
 import { todayKey } from './model'
 import type { Msg } from './motivation/library'
 import { ackMissed, pick } from './motivation/engine'
@@ -31,7 +32,11 @@ export function Workout({ program, onRest, onRecord }: {
   const [open, setOpen] = useState<string | null>(null)
   const sessions = useStore((s) => s.sessions)
   const mot = useStore((s) => s.motivation)
-  const recovery = mot?.recovery ?? false
+  const mode = useStore((s) => s.settings.motivation)
+  const recovery = mode === 'recovery'
+  const quiet = mode === 'quiet'
+  // in quiet mode nothing is said mid-workout; picks made in event handlers go through this
+  const say = (ctx: Parameters<typeof pick>[0], salt: string) => (quiet ? null : pick(ctx, salt))
   const started = !!session && Object.values(session.sets).some((x) => x.length)
   // coach in the pocket: one line before the first set, a quiet note after a missed day
   const startMsg = useMoment('start', day?.id ?? '', !!day && !started)
@@ -123,10 +128,10 @@ export function Workout({ program, onRest, onRecord }: {
               let bandMsg: Msg | null = null
               if (isRecord && recordShown.current !== todayKey()) {
                 recordShown.current = todayKey()
-                onRecord(e.name, log.w!, pick('pr', e.id))
-              } else if (isRecord) bandMsg = pick('pr', e.id)
+                onRecord(e.name, log.w!, say('pr', e.id))
+              } else if (isRecord) bandMsg = say('pr', e.id)
               if (left > 0 || day.exercises.some((x) => x.id !== e.id && doneOf(x) < x.sets)) {
-                onRest(label, bandMsg ?? pick(left <= 0 ? 'exercise' : 'rest', `${e.id}-${left}`))
+                onRest(label, bandMsg ?? say(left <= 0 ? 'exercise' : 'rest', `${e.id}-${left}`))
               }
             }}
             onUndo={() => { tap(); undoSet(program.id, day.id, e.id) }}
@@ -149,6 +154,7 @@ const ExerciseRow = memo(function ExerciseRow(props: {
 }) {
   const { ex, logs = [], open } = props
   const g = groupOf(ex.name)
+  const un = useUnits()
   const done = logs.length
   const complete = done >= ex.sets
   const last = useMemo(() => historyOf(getState(), ex.name, ex.reps)[0], [ex.name, ex.reps])
@@ -177,7 +183,7 @@ const ExerciseRow = memo(function ExerciseRow(props: {
           <span className="ex-line-text">
             <span className="ex-line-name">{ex.name}</span>
             <span className="ex-line-meta">
-              {ex.weight != null ? <><bdi>{ex.weight}</bdi> ק״ג</> : ex.effort ?? 'משקל חופשי'} · {setsText(ex.sets)} · {repsText(ex.reps)}
+              {ex.weight != null ? <Kg v={ex.weight} /> : ex.effort ?? 'משקל חופשי'} · {setsText(ex.sets)} · {repsText(ex.reps)}
             </span>
           </span>
           <span className="ex-line-state">
@@ -197,7 +203,7 @@ const ExerciseRow = memo(function ExerciseRow(props: {
 
       <div className="ex-now-target">
         {ex.weight != null
-          ? <p className="big-weight"><bdi>{w ?? ex.weight}</bdi><small>ק״ג</small></p>
+          ? <p className="big-weight"><bdi>{un.show(w ?? ex.weight)}</bdi><small>{un.label}</small></p>
           : <p className="big-effort">{ex.effort ?? 'משקל חופשי'}</p>}
         <p className="ex-now-plan"><Group label={g.label} /><br />{setsText(ex.sets)}<br />{repsText(ex.reps)}</p>
       </div>
@@ -212,10 +218,10 @@ const ExerciseRow = memo(function ExerciseRow(props: {
               className={`set${l ? ' on' : ''}${next ? ' next' : ''}`}
               disabled={!next}
               onClick={log}
-              aria-label={l ? `סט ${i + 1}: ${l.r} חזרות${l.w != null ? ` ב־${l.w} ק״ג` : ''}` : `סט ${i + 1}`}
+              aria-label={l ? `סט ${i + 1}: ${l.r} חזרות${l.w != null ? ` ב־${un.show(l.w)} ${un.label}` : ''}` : `סט ${i + 1}`}
             >
               <bdi className="set-n">{i + 1}</bdi>
-              {l && <bdi className="set-did" dir="ltr">{l.w != null ? `${l.w}×${l.r}` : `×${l.r}`}</bdi>}
+              {l && <bdi className="set-did" dir="ltr">{l.w != null ? `${un.show(l.w)}×${l.r}` : `×${l.r}`}</bdi>}
             </button>
           )
         })}
@@ -224,7 +230,7 @@ const ExerciseRow = memo(function ExerciseRow(props: {
       {!complete && (
         <>
           <div className="steppers">
-            <Stepper label="משקל, ק״ג" value={w} step={2.5} onChange={setW} placeholder="—" />
+            <Stepper label={`משקל, ${un.label}`} value={w != null ? un.show(w) : null} step={un.step} onChange={(v) => setW(v != null ? un.toKg(v) : null)} placeholder="—" />
             <Stepper label="חזרות" value={Number(r) || null} step={1} onChange={(v) => setR(String(v ?? ''))} placeholder={ex.reps} />
           </div>
           <button className="go" onClick={log}>
@@ -239,7 +245,7 @@ const ExerciseRow = memo(function ExerciseRow(props: {
       <div className="ex-now-foot">
         <p>
           {last ? <>בפעם הקודמת, {ago(last.date)}: {last.sets.map((s, i) => (
-            <bdi key={i} className="prev-set" dir="ltr">{s.w != null ? `${s.w}×${s.r}` : `×${s.r}`}</bdi>
+            <bdi key={i} className="prev-set" dir="ltr">{s.w != null ? `${un.show(s.w)}×${s.r}` : `×${s.r}`}</bdi>
           ))}</> : 'אין עדיין אימון קודם בתרגיל הזה.'}
         </p>
         {done > 0 && <button className="link" onClick={props.onUndo}><Icon name="undo" size={16} />ביטול הסט האחרון</button>}
@@ -273,13 +279,14 @@ function Stepper(p: { label: string; value: number | null; step: number; onChang
 
 function Summary({ day, sets }: { day: Day; sets: Record<string, SetLog[]> }) {
   const msg = useMoment('workout', day.id)
+  const un = useUnits()
   const all = Object.values(sets).flat()
   const tonnage = all.reduce((a, s) => a + (s.w ?? 0) * (parseInt(s.r, 10) || 0), 0)
   const mins = all.length > 1 ? Math.round((Math.max(...all.map((s) => s.t)) - Math.min(...all.map((s) => s.t))) / 60000) : 0
   return (
     <section className="finished">
       <p className="finished-title">יום {day.name} מאחוריך.</p>
-      <p className="finished-big"><bdi>{tonnage.toLocaleString('he-IL')}</bdi><small>ק״ג הורמו היום</small></p>
+      <p className="finished-big"><bdi>{Math.round(un.show(tonnage)).toLocaleString('he-IL')}</bdi><small>{un.label} הורמו היום</small></p>
       <p className="finished-row">
         <span><bdi>{all.length}</bdi> סטים</span>
         <span><bdi>{mins}</bdi> דקות מהסט הראשון לאחרון</span>

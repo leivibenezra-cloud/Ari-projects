@@ -1,10 +1,33 @@
 import { useSyncExternalStore } from 'react'
-import type { FoodImage, Program, Session, SetLog } from './model'
+import type { FoodImage, Meal, Program, Session, SetLog } from './model'
 import { exKey, todayKey } from './model'
 import { seedProgram } from './seed'
 import type { MotivationState } from './motivation/engine'
 
-type State = {
+export type Settings = {
+  name: string
+  units: 'kg' | 'lb'
+  vibration: boolean
+  reduceMotion: boolean
+  /** normal: every moment · quiet: only the daily line and the finish · recovery: calm lines only */
+  motivation: 'normal' | 'quiet' | 'recovery'
+  notify: { workout: boolean; water: boolean; meals: boolean; weekly: boolean; comeback: boolean; hour: number }
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  name: '',
+  units: 'kg',
+  vibration: true,
+  reduceMotion: false,
+  motivation: 'normal',
+  notify: { workout: false, water: false, meals: false, weekly: false, comeback: false, hour: 18 },
+}
+
+export type RestTimer = { endsAt: number; total: number; next: string; msgId?: string }
+
+export type State = {
+  /** data format version; see migrate() */
+  schema: number
   programs: Program[] // newest first
   sessions: Session[]
   food: FoodImage[]
@@ -15,17 +38,62 @@ type State = {
   demo?: boolean
   /** motivation library: what was shown, favorites, recovery mode */
   motivation?: MotivationState
+  settings: Settings
+  /** a running rest timer survives the app being closed */
+  restTimer?: RestTimer | null
+  /** yyyy-mm-dd -> meals that day */
+  meals?: Record<string, Meal[]>
 }
 
-const KEY = 'haset-haba:v1'
-const load = (): State => {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || 'null')
-    if (s) return s
-  } catch { /* first run */ }
+export const KEY = 'haset-haba:v1'
+export const SCHEMA = 2
+
+/** Problems found while loading or saving, shown to the user by <StorageBanner>. */
+export type StorageProblem = null | 'corrupt' | 'save-failed' | 'unavailable'
+let problem: StorageProblem = null
+
+const fresh = (): State => {
   const program = seedProgram()
   const demo = import.meta.env.VITE_DEMO === '1'
-  return { programs: [program], sessions: demo ? demoSessions(program) : [], food: [], rest: 90, sound: true, seeded: true, demo }
+  return {
+    schema: SCHEMA, programs: [program], sessions: demo ? demoSessions(program) : [], food: [],
+    rest: 90, sound: true, seeded: true, demo, settings: { ...DEFAULT_SETTINGS },
+  }
+}
+
+/** Brings stored data of any older version up to SCHEMA without losing anything.
+ *  Only adds fields; never removes or rewrites records. */
+export function migrate(raw: Partial<State> & Record<string, unknown>): State {
+  const s = { ...raw } as State
+  s.programs ??= []
+  s.sessions ??= []
+  s.food ??= []
+  s.rest ??= 90
+  s.sound ??= true
+  s.settings = { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), notify: { ...DEFAULT_SETTINGS.notify, ...(s.settings?.notify ?? {}) } }
+  if (s.motivation?.recovery && s.settings.motivation === 'normal') s.settings.motivation = 'recovery'
+  s.schema = SCHEMA
+  return s
+}
+
+const load = (): State => {
+  let raw: string | null
+  try { raw = localStorage.getItem(KEY) } catch { problem = 'unavailable'; return fresh() }
+  if (!raw) return fresh()
+  try {
+    const parsed = JSON.parse(raw)
+    if (!parsed || !Array.isArray(parsed.programs)) throw new Error('not app data')
+    if ((parsed.schema ?? 1) < SCHEMA) {
+      // keep the untouched old copy once, before the first save in the new format
+      try { if (!localStorage.getItem(`${KEY}:before-schema-${SCHEMA}`)) localStorage.setItem(`${KEY}:before-schema-${SCHEMA}`, raw) } catch { /* space */ }
+    }
+    return migrate(parsed)
+  } catch {
+    // never overwrite data we could not read: park it under its own key first
+    try { localStorage.setItem(`${KEY}:unreadable-${Date.now()}`, raw) } catch { /* space */ }
+    problem = 'corrupt'
+    return fresh()
+  }
 }
 
 /** Two invented past weeks so the preview has history to show. Preview build only. */
@@ -53,7 +121,22 @@ function demoSessions(p: Program): Session[] {
 let state = load()
 const subs = new Set<() => void>()
 const save = () => {
-  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* storage full */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+    if (problem === 'save-failed') problem = null
+  } catch {
+    problem = 'save-failed'
+  }
+}
+
+export const storageProblem = () => problem
+export function dismissProblem() { problem = null; subs.forEach((f) => f()) }
+
+/** Replaces everything (restore from backup). The caller has validated `next`. */
+export function replaceAll(next: State) {
+  state = migrate(next as State & Record<string, unknown>)
+  save()
+  subs.forEach((f) => f())
 }
 
 export function set(fn: (s: State) => State) {
@@ -83,9 +166,11 @@ export function logSet(programId: string, dayId: string, exId: string, log: SetL
   const date = todayKey()
   set((s) => {
     const existing = sessionFor(s, programId, dayId, date)
+    const ex = s.programs.find((p) => p.id === programId)?.days.find((d) => d.id === dayId)?.exercises.find((e) => e.id === exId)
+    const names = { ...(existing?.names ?? {}), ...(ex ? { [exId]: { name: ex.name, reps: ex.reps } } : {}) }
     const sess: Session = existing
-      ? { ...existing, sets: { ...existing.sets, [exId]: [...(existing.sets[exId] ?? []), log] } }
-      : { date, programId, dayId, sets: { [exId]: [log] } }
+      ? { ...existing, names, sets: { ...existing.sets, [exId]: [...(existing.sets[exId] ?? []), log] } }
+      : { date, programId, dayId, names, sets: { [exId]: [log] } }
     return { ...s, sessions: [sess, ...s.sessions.filter((x) => x !== existing)] }
   })
 }
@@ -106,13 +191,34 @@ export function historyOf(s: State, name: string, reps: string) {
   const out: { date: string; sets: SetLog[] }[] = []
   for (const sess of s.sessions) {
     if (sess.date === today) continue
-    const prog = s.programs.find((p) => p.id === sess.programId)
-    const day = prog?.days.find((d) => d.id === sess.dayId)
-    if (!day) continue
-    const sets = day.exercises
-      .filter((e) => exKey(e.name, e.reps) === key)
-      .flatMap((e) => sess.sets[e.id] ?? [])
+    const sets = Object.entries(sess.sets)
+      .filter(([id]) => { const n = exInfo(s, sess, id); return !!n && exKey(n.name, n.reps) === key })
+      .flatMap(([, list]) => list)
     if (sets.length) out.push({ date: sess.date, sets })
   }
   return out.sort((a, b) => (a.date < b.date ? 1 : -1))
+}
+
+/** Name and rep target of an exercise in a session: from the program, or from the snapshot
+ *  taken when the set was logged (so history survives edits, removals and new programs). */
+export function exInfo(s: State, sess: Session, exId: string): { name: string; reps: string } | null {
+  const e = s.programs.find((p) => p.id === sess.programId)?.days.find((d) => d.id === sess.dayId)?.exercises.find((x) => x.id === exId)
+  if (e) return { name: e.name, reps: e.reps }
+  return sess.names?.[exId] ?? null
+}
+
+/** Edit one logged set (weight / reps), keeping its original time. */
+export function editSet(programId: string, dayId: string, exId: string, index: number, patch: Partial<SetLog>, date = todayKey()) {
+  set((s) => {
+    const sess = sessionFor(s, programId, dayId, date)
+    if (!sess) return s
+    const list = [...(sess.sets[exId] ?? [])]
+    if (!list[index]) return s
+    list[index] = { ...list[index], ...patch, edited: Date.now() }
+    return { ...s, sessions: s.sessions.map((x) => (x === sess ? { ...x, sets: { ...x.sets, [exId]: list } } : x)) }
+  })
+}
+
+export function setRestTimer(t: RestTimer | null) {
+  set((s) => ({ ...s, restTimer: t }))
 }

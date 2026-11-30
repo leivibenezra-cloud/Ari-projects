@@ -8,13 +8,19 @@ import { WEEKDAYS, todayKey } from '../model'
 import { tap } from '../native'
 import { Photo, Sheet } from '../ui'
 import { PHOTOS } from '../photos'
+import { useUnits } from '../units'
 
 /** Picks a message for a moment after render (never during it) and keeps it while `key` holds. */
+/** Moments still shown in quiet mode: the daily line, the finish, and the gentle return. */
+const QUIET_OK: Ctx[] = ['open', 'workout', 'missed']
+
 export function useMoment(ctx: Ctx, key: string, enabled = true): Msg | null {
   const [msg, setMsg] = useState<Msg | null>(null)
+  const mode = useStore((s) => s.settings.motivation)
+  const allowed = enabled && (mode !== 'quiet' || QUIET_OK.includes(ctx))
   useEffect(() => {
-    setMsg(enabled ? pick(ctx, key) : null)
-  }, [ctx, key, enabled])
+    setMsg(allowed ? pick(ctx, key) : null)
+  }, [ctx, key, allowed, mode])
   return msg
 }
 
@@ -64,6 +70,7 @@ export function missedDay(program: Program, sessions: Session[]): string | null 
 
 /** Full-screen moment for a personal record. Closes on tap or after 4 s. */
 export function RecordMoment({ name, weight, msg, onClose }: { name: string; weight: number; msg: Msg | null; onClose: () => void }) {
+  const un = useUnits()
   useEffect(() => {
     const id = setTimeout(onClose, 4000)
     return () => clearTimeout(id)
@@ -73,7 +80,7 @@ export function RecordMoment({ name, weight, msg, onClose }: { name: string; wei
       <Photo photo={PHOTOS.progress} className="moment-photo" eager />
       <div className="moment-body">
         <p className="moment-kicker">שיא אישי · {name}</p>
-        <p className="moment-weight"><bdi>{weight}</bdi><small>ק״ג</small></p>
+        <p className="moment-weight"><bdi>{un.show(weight)}</bdi><small>{un.label}</small></p>
         {msg && <Line msg={msg} size="md" />}
         <p className="moment-hint">נגיעה לחזרה לאימון</p>
       </div>

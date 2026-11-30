@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { todayKey } from './model'
+import { useUnits } from './units'
 
 /* ---------- words ---------- */
 
@@ -32,6 +33,14 @@ const paths = {
   doc: 'M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8L14 3.5ZM14 3.5V8h4.5M9 13h6M9 16.5h6',
   photo: 'M4.5 6.5h15A1.5 1.5 0 0 1 21 8v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V8a1.5 1.5 0 0 1 1.5-1.5ZM3 16l5-5 4 4 3-3 6 6M15.5 10.5h.01',
   chevron: 'M14.5 6 8.5 12l6 6',
+  gear: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.7 7.7 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4 1 2-3.4Z',
+  trash: 'M5 7h14M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4.5h5V7',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  down: 'M12 5v14M6 13l6 6 6-6',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4',
+  share: 'M12 3v12M7 8l5-5 5 5M5 14v5.5h14V14',
+  search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20',
+  star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8L12 3.5Z',
 } as const
 
 export function Icon({ name, size = 22 }: { name: keyof typeof paths; size?: number }) {
@@ -44,9 +53,10 @@ export function Icon({ name, size = 22 }: { name: keyof typeof paths; size?: num
 
 /* ---------- small pieces ---------- */
 
-export const Kg = ({ v }: { v: number }) => (
-  <span className="kg"><bdi className="num">{v}</bdi><small> ק״ג</small></span>
-)
+export function Kg({ v }: { v: number }) {
+  const un = useUnits()
+  return <span className="kg"><bdi className="num">{un.show(v)}</bdi><small> {un.label}</small></span>
+}
 
 export function Target({ weight, effort }: { weight: number | null; effort: string | null }) {
   if (weight != null) return <Kg v={weight} />
