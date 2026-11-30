@@ -3,6 +3,7 @@ import { set, useStore, type Settings as S } from './store'
 import { backup, exportHistory, readBackup, restore, type RestoreCheck } from './backup'
 import { tap } from './native'
 import { Icon } from './ui'
+import { notifySupported, permission } from './notify'
 
 const REST_PRESETS = [60, 90, 120, 180]
 
@@ -101,6 +102,7 @@ export function Settings({ onClose, children }: { onClose: () => void; children?
       </section>
 
       {children}
+      <NotifySettings />
 
       <section className="st-sec">
         <h2 className="section-label">גיבוי ונתונים</h2>
@@ -146,5 +148,47 @@ export function Settings({ onClose, children }: { onClose: () => void; children?
         <p className="fine top0">הסט הבא. הצילומים מ־Pexels ברישיון חופשי. הנתונים לא נשלחים לשום שרת.</p>
       </section>
     </div>
+  )
+}
+
+const NOTIFY_ITEMS: [keyof S['notify'], string, string][] = [
+  ['workout', 'ביום אימון', 'בשעה שבחרת, רק בימים שיש בהם אימון בתוכנית.'],
+  ['water', 'מים', 'כל שעתיים, מ־10:00 עד 20:00.'],
+  ['meals', 'ארוחות', 'בוקר 8:00, צהריים 13:00, ערב 19:30.'],
+  ['weekly', 'סיכום שבועי', 'מוצאי שבת ב־20:00.'],
+  ['comeback', 'חזרה לאימונים', 'פעם אחת, אם עברו ארבעה ימים בלי אימון.'],
+]
+
+function NotifySettings() {
+  const n = useStore((s) => s.settings.notify)
+  const [msg, setMsg] = useState('')
+  const supported = notifySupported()
+  const toggle = async (k: keyof S['notify'], on: boolean) => {
+    tap()
+    if (on) {
+      const p = await permission()
+      if (p !== 'granted') { setMsg('הטלפון לא מאשר התראות לאפליקציה. אפשר לאשר בהגדרות הטלפון, באפליקציות, תחת "הסט הבא".'); return }
+    }
+    setMsg('')
+    set((s) => ({ ...s, settings: { ...s.settings, notify: { ...s.settings.notify, [k]: on } } }))
+  }
+  return (
+    <section className="st-sec">
+      <h2 className="section-label">התראות</h2>
+      {!supported && <p className="fine top0">התראות עובדות רק באפליקציה המותקנת בטלפון, לא בתצוגה בדפדפן.</p>}
+      {NOTIFY_ITEMS.map(([k, label, desc]) => (
+        <label key={k} className="set-row">
+          <span className="set-row-text">{label}<small>{desc}</small></span>
+          <input type="checkbox" role="switch" className="switch" disabled={!supported} checked={!!n[k]} onChange={(e) => toggle(k, e.target.checked)} />
+        </label>
+      ))}
+      <label className="st-inline" htmlFor="st-hour">
+        <span>שעת התזכורת לאימון ולחזרה</span>
+        <select id="st-hour" disabled={!supported} value={n.hour} onChange={(e) => set((s) => ({ ...s, settings: { ...s.settings, notify: { ...s.settings.notify, hour: Number(e.target.value) } } }))}>
+          {Array.from({ length: 17 }, (_, i) => i + 6).map((h) => <option key={h} value={h}>{`${h}:00`}</option>)}
+        </select>
+      </label>
+      {msg && <p className="error" role="alert">{msg}</p>}
+    </section>
   )
 }

@@ -5,6 +5,7 @@ import { set, useStore } from './store'
 import { tap } from './native'
 import { Icon, Photo, shortDate } from './ui'
 import { PHOTOS } from './photos'
+import { Meals } from './Meals'
 
 function useImageUrl(id: string) {
   const [url, setUrl] = useState<string>()
@@ -57,6 +58,10 @@ export function Food() {
           />
         </div>
         {error && <p className="error" role="alert">{error}</p>}
+
+        <Meals />
+
+        <h2 className="section-label">התפריט מהמאמן</h2>
 
         {!food.length && (
           <div className="f-empty">

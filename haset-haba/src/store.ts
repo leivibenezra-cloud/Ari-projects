@@ -323,3 +323,22 @@ export function doneThisWeek(s: State, program: Program): Record<string, string>
 
 export function addGoal(g: Goal) { set((s) => ({ ...s, goals: [...(s.goals ?? []).filter((x) => !(x.kind === 'monthly' && g.kind === 'monthly')), g] })) }
 export function removeGoal(id: string) { set((s) => ({ ...s, goals: (s.goals ?? []).filter((g) => g.id !== id) })) }
+
+/* ---------- meals: what the coach's menu says, as the trainee typed it ---------- */
+
+const mealsOf = (s: State, date: string) => s.meals?.[date] ?? []
+const withMeals = (s: State, date: string, list: Meal[]): State => ({ ...s, meals: { ...(s.meals ?? {}), [date]: list } })
+
+export function addMeal(date: string, meal: Meal) {
+  set((s) => withMeals(s, date, [...mealsOf(s, date), meal]))
+}
+export function updateMeal(date: string, id: string, patch: Partial<Meal>) {
+  set((s) => withMeals(s, date, mealsOf(s, date).map((m) => (m.id === id ? { ...m, ...patch } : m))))
+}
+export function removeMeal(date: string, id: string) {
+  set((s) => withMeals(s, date, mealsOf(s, date).filter((m) => m.id !== id)))
+}
+/** Copies the meal texts and notes of another day (not their done marks or photos). */
+export function copyMeals(from: string, to: string, newId: () => string) {
+  set((s) => withMeals(s, to, [...mealsOf(s, to), ...mealsOf(s, from).map((m) => ({ id: newId(), slot: m.slot, text: m.text, note: m.note }))]))
+}

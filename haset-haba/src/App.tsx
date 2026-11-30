@@ -11,6 +11,7 @@ import { ImportButton, Plan } from './Plan'
 import { Food } from './Food'
 import { Progress } from './Progress'
 import { Settings } from './Settings'
+import { syncReminders } from './notify'
 import { Icon, Photo, RestBar } from './ui'
 import { askNotifyOnce, beep, cancelRestEnd, done, scheduleRestEnd, tap } from './native'
 import type { Msg } from './motivation/library'
@@ -47,6 +48,10 @@ export default function App() {
   useEffect(() => { if (restTimer && !rest) setRestTimer(null) }, [restTimer, rest])
   const problem = useStore(() => storageProblem())
   const reduceMotion = useStore((s) => s.settings.reduceMotion)
+  // keep reminders in step with the settings, the program and the last workout
+  const notifyCfg = useStore((s) => s.settings.notify)
+  const sessionCount = useStore((s) => s.sessions.length)
+  useEffect(() => { syncReminders(getState()) }, [notifyCfg, sessionCount, program?.id])
   useEffect(() => { document.documentElement.classList.toggle('reduce-motion', reduceMotion) }, [reduceMotion])
   const [from, setFrom] = useState<Tab>('workout')
   const openSettings = useCallback(() => { setFrom(tab); setTab('settings') }, [tab])
