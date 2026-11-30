@@ -19,3 +19,5 @@ into `photos/originals/` and running the script.
 | food-eggs-slate | https://www.pexels.com/photo/a-ceramic-plate-with-eggs-and-vegetables-near-the-green-plant-4491286/ |
 | food-bowl-black | https://www.pexels.com/photo/bowl-of-rice-with-noodles-2284604/ |
 | food-breakfast-wood | https://www.pexels.com/photo/plate-of-sunny-side-up-sliced-meat-and-bread-1448722/ |
+| journey-ropes | https://www.pexels.com/photo/a-man-working-out-using-battle-ropes-14121526/ |
+| goals-rack | https://www.pexels.com/photo/people-rope-sport-rustic-6389892/ |

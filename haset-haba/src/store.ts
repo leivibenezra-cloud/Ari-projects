@@ -43,7 +43,13 @@ export type State = {
   restTimer?: RestTimer | null
   /** yyyy-mm-dd -> meals that day */
   meals?: Record<string, Meal[]>
+  goals?: Goal[]
 }
+
+/** Personal goals. Weights in kg. A monthly target can't exceed what the program plans. */
+export type Goal =
+  | { id: string; kind: 'lift'; key: string; name: string; reps: string; target: number; created: number }
+  | { id: string; kind: 'monthly'; target: number; created: number }
 
 export const KEY = 'haset-haba:v1'
 export const SCHEMA = 2
@@ -314,3 +320,6 @@ export function doneThisWeek(s: State, program: Program): Record<string, string>
   }
   return out
 }
+
+export function addGoal(g: Goal) { set((s) => ({ ...s, goals: [...(s.goals ?? []).filter((x) => !(x.kind === 'monthly' && g.kind === 'monthly')), g] })) }
+export function removeGoal(id: string) { set((s) => ({ ...s, goals: (s.goals ?? []).filter((g) => g.id !== id) })) }

@@ -19,12 +19,16 @@ import progress from './assets/photos/progress-back-pullup.webp'
 import eggs from './assets/photos/food-eggs-slate.webp'
 import bowl from './assets/photos/food-bowl-black.webp'
 import breakfast from './assets/photos/food-breakfast-wood.webp'
+import ropes from './assets/photos/journey-ropes.webp'
+import rack from './assets/photos/goals-rack.webp'
 
 export type Photo = { src: string; alt: string; /** CSS object-position: where the subject sits */ focus: string }
 
 export const PHOTOS = {
   open: { src: open, alt: 'מתאמן תלוי על מתח מול חלון מעונן', focus: '50% 40%' },
   progress: { src: progress, alt: 'גב של מתאמן בעליית מתח', focus: '50% 30%' },
+  journey: { src: ropes, alt: 'מתאמן עם חבלי קרב, צילום נמוך', focus: '50% 45%' },
+  goals: { src: rack, alt: 'מתקן משקולות באור חלון', focus: '45% 50%' },
   food: [
     { src: eggs, alt: 'צלחת ביצים, סלט ולחם מלא', focus: '62% 50%' },
     { src: bowl, alt: 'קערה של אורז, אטריות ועוף על רקע שחור', focus: '30% 50%' },
