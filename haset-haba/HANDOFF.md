@@ -11,9 +11,25 @@ something listed there.
   is public). Avi gets a weekly Excel plan and a nutrition menu photo from his coach.
 - Code: `leivibenezra-cloud/my-proxy`, branch **`haset-haba-app`**, folder `haset-haba/`. Not merged to main.
 - Stack: Vite + React 19 + TypeScript, wrapped with Capacitor 7 (`android/`). No backend. Data stays on the phone.
-- iPhone preview (Leivi can't install the APK): https://claude.ai/artifact/NMzR2Zfchg1Ejq47KfzSEW
+- iPhone: use the website (below). Old artifact preview: https://claude.ai/artifact/NMzR2Zfchg1Ejq47KfzSEW
   If the link doesn't open for him, send the single-file preview (`npx vite build --mode preview` →
   `dist-preview/index.html`) with SendUserFile, display "render". Downloads/share don't work in the preview.
+
+## Website / iPhone app (added 2026-11-30)
+- Live: https://haset-haba.vercel.app (Vercel project `haset-haba`, team leivibenezra-cloud, root dir `haset-haba/`,
+  `vercel.json` here). On iPhone: Safari → Share → "Add to Home Screen" → opens full screen with its own icon.
+- PWA bits: `public/manifest.webmanifest`, icons (`public/*.png`, same plate as the Android icon),
+  `public/sw.js` (offline: pages network-first, hashed assets cache-first; bump `CACHE` if the strategy changes),
+  iOS meta tags in `index.html`, `navigator.storage.persist()`. SW registered only on the web production build
+  (not native, not the preview file).
+- Web share: `deliver()` uses `navigator.share({files})` when possible (iPhone: save to Files / WhatsApp),
+  else a download. Coach summary uses `navigator.share` on the web. Inputs are ≥16px (no iOS zoom).
+- Data lives in the browser of that phone (localStorage + IndexedDB). Home-screen apps are not auto-cleared by
+  iOS; still recommend backups. Reminders/notifications are native-only (web shows "not available").
+- Deploys: Vercel builds pushes to `haset-haba-app` and `main` only (ignore-build command on the project).
+  Vercel's production branch is `main`, so pushes to `haset-haba-app` make previews; to update the live site
+  from this branch, create a production deployment via the Vercel MCP (`create_deployment`, gitSource ref
+  haset-haba-app, target production), or merge to main.
 
 ## Build and release
 - Web: `npm run build`. Preview with invented history (banner says so): `npx vite build --mode preview`.
