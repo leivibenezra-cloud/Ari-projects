@@ -1,7 +1,7 @@
-# HANDOFF - lagdel-bachazara (עודכן 2026-11-29)
+# HANDOFF - lagdel-bachazara (עודכן 2026-11-30)
 
 ## מה זה
-- אתר: https://lagdel-bachazara.vercel.app ("מבצע: לגדל בחזרה את הזין", תוכנית 30 יום).
+- אתר: https://lagdel-bachazara.vercel.app ("מבצע: לקבל את עצמי בחזרה", תוכנית 30 יום).
 - עוזר מחקר "גוף ונפש": https://lagdel-bachazara.vercel.app/mind/
 - קוד: ריפו `leivibenezra-cloud/my-proxy` (ציבורי!), תיקייה `lagdel-bachazara/`, ענף `main`.
 - Vercel: team `team_GonykhIsIa9y9x1x6doilUQb`, project `prj_O8OcK0bnIjfnQGZ1xlGzZMAuqfLT`. Root Directory = `lagdel-bachazara` (נשמר בפרויקט, אז גם Redeploy בכפתור עובד).
@@ -11,6 +11,11 @@
 - ליווי, עובד רק מהטלפון, עברית, בלי פקודות טרמינל. לשלוח קישורים לחיצים (גם קישורי GitHub עם מילוי מראש).
 - כלל קבוע: סקיל `site-anti-template` לכל עבודה על אתר (3 שאלות, טבלת בדיקה, אישור, ורק אז תיקון).
 - לא לבקש ממנו להדביק מפתחות בצ'אט. הוא דחה את טופס ה־credential של הסשן; מפתחות הוא מוסיף ישירות ב־Vercel.
+
+## שם חדש (2026-11-30)
+- ליווי שינה את שם הפרויקט ל"מבצע: לקבל את עצמי בחזרה". הוחלף בכותרת הדף, בפס העליון, בכותרת הגדולה, ב־README וב־CSS.
+- לא שונו: הכתובת (lagdel-bachazara.vercel.app), שם התיקייה והפרויקט ב־Vercel, והעותק הארכיוני ב־`original/`.
+  אם ליווי ירצה גם כתובת חדשה: לשנות שם פרויקט/דומיין ב־Vercel.
 
 ## קול חדש (2026-11-29)
 - ליווי אישר שכתוב מלא: חבר טוב, חד, עוקץ קצת, לשון זכר. בדיחה אחת טובה במקום חמש בינוניות; בלי קלישאות ("מסע", "הגרסה הכי טובה").

@@ -1,4 +1,4 @@
-# מבצע: לגדל בחזרה את הזין
+# מבצע: לקבל את עצמי בחזרה
 
 Source of https://lagdel-bachazara.vercel.app (Vercel project `lagdel-bachazara`).
 Static site, no build step: `index.html`, `css/site.css`, `js/*.js` (ES modules), `img/`, `fonts/`.
