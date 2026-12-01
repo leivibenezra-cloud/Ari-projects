@@ -105,6 +105,7 @@ something listed there.
      meaning); pec deck built with handles (elbow-pad machines: same movement, noted in the guide).
      Still waiting on the coach: פשיטת מרפקים פולי עליון (rope/bar), חתירה במכשיר, כתף אחורית.
      Known look issue (all guides, from paint.py): the shirt's neckline and sleeve edges are jagged.
+     LIVE on production 2026-12-01 (create_deployment from haset-haba-app @bb5778c), at Leivi's request.
   3. arms: יד קדמי מוט W, כפיפת מרפקים בישיבה עם משקולות יד
   4. legs: דדליפט, לחיצות רגליים, תאומים
   Waiting on the coach (no animation until answered): חתירה במכשיר (seated cable vs chest-supported machine),
