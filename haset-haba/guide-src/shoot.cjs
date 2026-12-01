@@ -2,7 +2,7 @@
    node guide-src/shoot.cjs <id> <sheet.png> [stills]
      <id>: a guide id in src/guide/catalog.ts (its model url, views, duration and phases are read from there)
      sheet: one 8-frame contact sheet (4 moments x side/front) to check the technique by eye
-     stills: also writes src/guide/assets/<model>-1..3.webp (start, touch, press) for phones without 3D */
+     stills: also writes src/guide/assets/<model>-1..3.webp (start, far end, way back) for phones without 3D */
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
@@ -23,14 +23,17 @@ const ROOT = path.join(__dirname, '..')
   page.on('pageerror', (e) => console.error(String(e)))
   await page.goto(`${base}/guide-src/sheet/index.html?url=${encodeURIComponent(g.model.url)}&views=${encodeURIComponent(JSON.stringify(g.model.views))}`)
   await page.waitForFunction(() => !!window.__v, null, { timeout: 60000 })
+  if (process.env.MUSCLES) await page.evaluate(() => window.__v.setMuscles(true))   // MUSCLES=1: sheet with the working muscles lit
   const shot = async (t, view) => {
     await page.evaluate(([t, view]) => { window.__v.setView(view); window.__v.seek(t) }, [t, view])
     await page.waitForTimeout(900)   // the camera eases to the view
     return page.locator('#v').screenshot()
   }
-  const ph = Object.fromEntries(g.phases.map((p) => [p.id, p]))
+  // every guide has five phases: hold, move, the far end, move back, hold (ids differ per exercise)
+  const [, go, far, back] = g.phases
   const mid = (p) => (p.from + p.to) / 2
-  const moments = [0, mid(ph.lower), ph.touch.from + 0.15, mid(ph.press)]
+  const at = (id) => (id === g.phases[0].id ? 0 : id === far.id ? far.from + 0.15 : mid(g.phases.find((p) => p.id === id)))
+  const moments = [0, mid(go), at(far.id), mid(back)]
   const frames = []
   for (const view of ['side', 'front']) for (const t of moments) frames.push({ t, view, png: (await shot(t, view)).toString('base64') })
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 600 } })
@@ -40,7 +43,7 @@ const ROOT = path.join(__dirname, '..')
   if (stills) {
     const name = path.basename(g.model.url).replace(/\.glb.*$/, '')   // dev server: no hash in the name
     for (const [i, p] of g.model.stills.entries()) {
-      const t = p.phase === 'start' ? 0 : p.phase === 'touch' ? ph.touch.from + 0.15 : mid(ph.press)
+      const t = at(p.phase)
       const png = (await shot(t, 'angle')).toString('base64')
       const webp = await sheet.evaluate(async (b64) => {
         const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode()

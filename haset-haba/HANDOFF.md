@@ -70,7 +70,7 @@ something listed there.
   script. Credits: `photos/CREDITS.md`. Unsplash blocks automated downloads; Pexels works.
 
 ## Exercise guides in 3D ("איך מבצעים?", added 2026-12-01, PROTOTYPE awaiting Leivi's approval)
-- Guides: בנץ פרס, בנץ אחיזה צרה (added 2026-12-01, family 1), חזה עליון דאמבלים (added 2026-12-01, family 1).
+- Guides: בנץ פרס, בנץ אחיזה צרה, חזה עליון דאמבלים (family 1), משיכה בפולי עליון, פרפר במכשיר (family 2, 2026-12-01).
   Button "איך מבצעים?" in the open exercise card, shown only when the name is an exact known name of that exercise
   (`src/guide/match.ts`; anything else, e.g. פין בנץ / smith / machine, gets nothing).
 - Code: `src/guide/` – `match.ts` (tiny, ships with Workout), `catalog.ts` (content, sources per line, asset licence,
@@ -81,7 +81,7 @@ something listed there.
   MakeHuman/MPFB2 CC0 data files, our own motion); see `guide-src/README.md`. No mocap, no paid assets. Content sources: NSCA, ACE, Green & Comfort 2007,
   Frontiers 2024, Biology of Sport 2021 (most source sites are blocked from this environment: facts came via search
   excerpts; noted in catalog).
-- Checks: `npm run check:guide-names` (32 cases), `npm run build && npm run check:guide` (30 browser checks: sizes,
+- Checks: `npm run check:guide-names` (64 cases), `npm run build && npm run check:guide` (36 browser checks: sizes,
   throttled load, controls, speed, touch rotation, 15 open/close memory, offline, failed download, no-WebGL, and the
   other guides opened from their exercise in the sample plan).
 - Exercises in the sample plan: 14 distinct. Unclear ones to ask the coach: חתירה במכשיר, כתף אחורית, תאומים.
@@ -96,7 +96,15 @@ something listed there.
      first (assumed pin press from rack pins at about chest height; "עבודה על כוח מתפרץ" = explosive press).
      Open for the coach: incline angle (built 30 deg; 45 also common). Leivi approved; LIVE on production
      2026-12-01 (create_deployment from haset-haba-app @3b39f3c).
-  2. cables/machines: משיכה בפולי עליון, פשיטת מרפקים פולי עליון, חתירה במכשיר, פרפר במכשיר, כתף אחורית
+  2. cables/machines: DONE 2026-12-01 משיכה בפולי עליון (wide overhand grip 66 cm = 1.5x shoulder joints, lean 20 deg,
+     shoulders down/back first, bar 4 cm in front of the upper chest, 1 s down / 2 s up) and פרפר במכשיר (handle
+     machine, handles at nipple line, elbow fixed at 155 deg, lever axis through the shoulder, opens only to 8 deg in
+     front of the shoulder line). Library: `machines.py`, `set_hand` (any handle direction), `shrug`, `bend_spine`,
+     `rep_progress`, paint for lats/mid back/rear delt/biceps; old guides rebuild identically (report diff = none).
+     Assumptions to confirm with the coach: pulldown grip not written on the plan (built wide overhand, the usual
+     meaning); pec deck built with handles (elbow-pad machines: same movement, noted in the guide).
+     Still waiting on the coach: פשיטת מרפקים פולי עליון (rope/bar), חתירה במכשיר, כתף אחורית.
+     Known look issue (all guides, from paint.py): the shirt's neckline and sleeve edges are jagged.
   3. arms: יד קדמי מוט W, כפיפת מרפקים בישיבה עם משקולות יד
   4. legs: דדליפט, לחיצות רגליים, תאומים
   Waiting on the coach (no animation until answered): חתירה במכשיר (seated cable vs chest-supported machine),

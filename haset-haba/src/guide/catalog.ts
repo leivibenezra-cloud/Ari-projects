@@ -15,11 +15,23 @@ import inclineModel from './assets/incline-db-press.glb?url'
 import inclineStill1 from './assets/incline-db-press-1.webp'
 import inclineStill2 from './assets/incline-db-press-2.webp'
 import inclineStill3 from './assets/incline-db-press-3.webp'
+import pulldownModel from './assets/lat-pulldown.glb?url'
+import pulldownStill1 from './assets/lat-pulldown-1.webp'
+import pulldownStill2 from './assets/lat-pulldown-2.webp'
+import pulldownStill3 from './assets/lat-pulldown-3.webp'
+import flyModel from './assets/pec-deck.glb?url'
+import flyStill1 from './assets/pec-deck-1.webp'
+import flyStill2 from './assets/pec-deck-2.webp'
+import flyStill3 from './assets/pec-deck-3.webp'
 
 export type Line = { he: string; src: SourceId[] }
 export type SourceId = 'nsca-module' | 'nsca-proficiency' | 'ace-chest-press' | 'green-comfort-2007' | 'frontiers-2024' | 'biolsport-2021' | 'bounce' | 'muscles' | 'app'
   | 'plan' | 'nasm-cgbp' | 'mands-cgbp' | 'barbend-cgbp' | 'strengthlevel-cgbp' | 'barnett-1995' | 'lehman-2005'
   | 'ace-incline' | 'exrx-incline-db' | 'ijerph-2020' | 'hdemg-2022' | 'saeterbakken-2011'
+  | 'ace-pulldown' | 'nasm-pulldown' | 'signorile-2002' | 'lusk-2010' | 'buonsenso-2025' | 'snyder-2009' | 'healthline-pulldown'
+  | 'catalyst-pulldown' | 'nfpt-pulldown' | 'tomsguide-pulldown'
+  | 'wiki-machine-fly' | 'exrx-seated-fly' | 'gravitus-pecdeck' | 'nautilus-mistakes' | 'muscleinsider-pecdeck' | 'motra-pecdeck'
+  | 'rocha-2007' | 'ace-chest-study'
 
 export type Source = { id: SourceId; title: string; publisher: string; url?: string; supports: string; note?: string }
 
@@ -102,7 +114,7 @@ const SOURCES: Record<SourceId, Source> = {
   },
   plan: {
     id: 'plan', publisher: 'תוכנית האימון של אבי', title: 'שם התרגיל בתוכנית של המאמן',
-    supports: 'בנץ אחיזה צרה ״רוחב הכתפיים״; חזה עליון עם דאמבלים',
+    supports: 'בנץ אחיזה צרה ״רוחב הכתפיים״; חזה עליון עם דאמבלים; משיכה בפולי עליון (בלי סוג אחיזה: נבנתה האחיזה הרגילה, רחבה ועליונה); פרפר במכשיר',
   },
   'nasm-cgbp': {
     id: 'nasm-cgbp', publisher: 'NASM', title: 'Exercise Library: Close Grip Bench Press',
@@ -163,6 +175,106 @@ const SOURCES: Record<SourceId, Source> = {
     url: 'https://read.qxmd.com/read/21225489/a-comparison-of-muscle-activity-and-1-rm-strength-of-three-chest-press-exercises-with-different-stability-requirements',
     supports: 'דאמבלים לעומת מוט: אותה פעילות בחזה ובכתף הקדמית, פחות יד אחורית, ומרימים כ־17% פחות משקל',
     note: 'בספסל שטוח; נקרא דרך תקציר',
+  },
+  'ace-pulldown': {
+    id: 'ace-pulldown', publisher: 'American Council on Exercise', title: 'Exercise Library: Seated Lat Pulldown',
+    url: 'https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/158/seated-lat-pulldown',
+    supports: 'נטייה קלה לאחור, עד כ־30° מהאנך',
+    note: 'הדף עצמו חסום מכאן; הנתון הגיע דרך מקור משני שמצטט את ACE',
+  },
+  'nasm-pulldown': {
+    id: 'nasm-pulldown', publisher: 'NASM', title: 'The biomechanics of the lat pulldown: muscles, grip and form',
+    url: 'https://www.nasm.org/resource-center/blog/training/the-biomechanics-of-the-lat-pulldown-muscles-grip-and-form',
+    supports: 'קודם מורידים את השכמות, אחר כך המרפקים יורדים אל הצלעות והמוט אל החזה העליון; השרירים העובדים',
+    note: 'נקרא דרך תקצירי חיפוש',
+  },
+  'signorile-2002': {
+    id: 'signorile-2002', publisher: 'Journal of Strength and Conditioning Research, 2002', title: 'Signorile, Zink & Szwed – A comparative electromyographical investigation of muscle utilization patterns using various hand positions during the lat pull-down',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/12423182/',
+    supports: 'אחיזה רחבה מלפני הפנים הפעילה את הגב הרחב יותר מאחיזה צרה, הפוכה או מאחורי הראש',
+    note: '10 גברים; נקרא דרך תקציר',
+  },
+  'lusk-2010': {
+    id: 'lusk-2010', publisher: 'Journal of Strength and Conditioning Research, 2010', title: 'Lusk, Hale & Russell – Grip width and forearm orientation effects on muscle activity during the lat pull-down',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/20543740/',
+    supports: 'מומלץ למשוך מלפנים באחיזה עליונה (כפות קדימה); רוחב האחיזה כמעט לא משנה',
+    note: 'נקרא דרך תקציר',
+  },
+  'buonsenso-2025': {
+    id: 'buonsenso-2025', publisher: 'J. Functional Morphology and Kinesiology (MDPI), 2025', title: 'Electromyographic analysis of back muscle activation during lat pulldown exercise: effects of grip variations and forearm orientation',
+    url: 'https://www.mdpi.com/2411-5142/10/3/345',
+    supports: 'שבעה סוגי אחיזה: אין הבדל מובהק בהפעלת הגב הרחב',
+  },
+  'snyder-2009': {
+    id: 'snyder-2009', publisher: 'Journal of Strength and Conditioning Research, 2009', title: 'Snyder & Leech – Voluntary increase in latissimus dorsi muscle activity during the lat pull-down following expert instruction',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/19826307/',
+    supports: 'הנחיה להתמקד בשרירי הגב העלתה את פעילות הגב הרחב באותו תרגיל',
+    note: 'נקרא דרך כותרת ותקציר',
+  },
+  'healthline-pulldown': {
+    id: 'healthline-pulldown', publisher: 'Healthline', title: 'Lat pulldown: how to, benefits and variations',
+    url: 'https://www.healthline.com/health/fitness/lat-pulldown',
+    supports: 'מושכים את המוט אל החזה העליון, ממש מתחת לעצם הבריח', note: 'מקור משני',
+  },
+  'catalyst-pulldown': {
+    id: 'catalyst-pulldown', publisher: 'Catalyst Athletics', title: 'Lat Pulldown To Chest',
+    url: 'https://catalystathletics.com/exercise/858/Lat-Pulldown-To-Chest/',
+    supports: 'אחיזה רגילה: רחבה מהכתפיים, כמו במתח', note: 'מקור מקצועי משני',
+  },
+  'nfpt-pulldown': {
+    id: 'nfpt-pulldown', publisher: 'National Federation of Professional Trainers', title: 'Proper form for a lat pulldown',
+    url: 'https://nfpt.com/proper-form-for-a-lat-pulldown/',
+    supports: 'הרפידה צמודה לירכיים כדי שהגוף לא יתרומם מהמושב; בלי תנופה – אם אי אפשר בלי לנדנד, מורידים משקל',
+    note: 'מקור מקצועי משני, נקרא דרך תקצירי חיפוש',
+  },
+  'tomsguide-pulldown': {
+    id: 'tomsguide-pulldown', publisher: "Tom's Guide", title: 'How to do lateral pulldowns',
+    url: 'https://www.tomsguide.com/uk/how-to/how-to-do-lateral-pulldowns',
+    supports: 'שואפים בזמן המשיכה (החזה מתרחב), נושפים כשהמוט עולה', note: 'מקור משני; מקורות אחרים מציעים את ההפך',
+  },
+  'wiki-machine-fly': {
+    id: 'wiki-machine-fly', publisher: 'Wikipedia (מפנה ל־ExRx)', title: 'Machine fly',
+    url: 'https://en.wikipedia.org/wiki/Machine_fly',
+    supports: 'מכשיר עם ידיות: מקרבים את הידיות כשזווית המרפק קבועה; בגרסת הפק דק דוחפים עם האמות ברפידות',
+  },
+  'exrx-seated-fly': {
+    id: 'exrx-seated-fly', publisher: 'ExRx.net', title: 'Lever Seated Fly',
+    url: 'https://exrx.net/WeightExercises/PectoralSternal/LVSeatedFly',
+    supports: 'תרגיל מבודד, דחיפה, שריר מטרה: החזה הגדול', note: 'רק ראש הדף נקרא; האתר חסום מכאן',
+  },
+  'gravitus-pecdeck': {
+    id: 'gravitus-pecdeck', publisher: 'Gravitus', title: 'Pec Deck: The Ultimate Guide',
+    url: 'https://gravitus.com/guides/exercises/pec-deck',
+    supports: 'הידיות בערך בגובה אמצע החזה; המרפקים בערך בגובה הכתפיים; הטווח בא ממתח בשריר ולא ממרחק; משקל כבד מדי פוגע בטכניקה ומעמיס על הכתף',
+    note: 'מקור משני',
+  },
+  'nautilus-mistakes': {
+    id: 'nautilus-mistakes', publisher: 'Nautilus Plus', title: 'Common training mistakes',
+    url: 'https://www.nautilusplus.com/common-training-mistakes/',
+    supports: 'טעויות בפרפר: הידיים הולכות רחוק מדי לאחור, כיפוף המרפקים במהלך התנועה, כתפיים מורמות, רכינה קדימה מהמשענת',
+    note: 'מקור מקצועי משני',
+  },
+  'muscleinsider-pecdeck': {
+    id: 'muscleinsider-pecdeck', publisher: 'Muscle Insider', title: 'Pec deck',
+    url: 'https://muscleinsider.com/node/487791',
+    supports: 'כשהמכשיר מושך את הידיים הרבה מעבר לטווח הרגיל, מפרק הכתף נמתח יותר מדי', note: 'מקור משני',
+  },
+  'motra-pecdeck': {
+    id: 'motra-pecdeck', publisher: 'Motra (Train Fitness)', title: 'Pec Deck',
+    url: 'https://motra.com/exercises/pecDeck',
+    supports: 'נושפים כשמקרבים את הידיות, שואפים בחזרה', note: 'מקור משני',
+  },
+  'rocha-2007': {
+    id: 'rocha-2007', publisher: 'Revista Brasileira de Medicina do Esporte, 2007', title: 'Rocha Júnior, Gentil et al. – Comparison among the EMG activity of the pectoralis major, anterior deltoid and triceps brachii during the bench press and peck deck exercises',
+    url: 'https://scielo.br/j/rbme/a/wZB7qVqH98pXGzH9p4kyg5Q/?lang=en',
+    supports: 'פרפר במכשיר מול לחיצת חזה: אותה פעילות בחזה ובכתף הקדמית, פחות יד אחורית',
+    note: '13 גברים מאומנים; נקרא דרך תקציר',
+  },
+  'ace-chest-study': {
+    id: 'ace-chest-study', publisher: 'American Council on Exercise (מחקר במימון ACE)', title: 'Top 3 most effective chest exercises',
+    url: 'https://www.acefitness.org/certifiednewsarticle/2884/',
+    supports: 'הפרפר במכשיר הפעיל את החזה כמעט כמו בנץ פרס (98%); עם רקע של בעיות בכתף עדיף להימנע ממנו',
+    note: 'נקרא דרך תקציר',
   },
 }
 
@@ -369,5 +481,137 @@ export const GUIDES: Record<GuideId, Guide> = {
     },
     confidence: 'high',
     sources: pick(['plan', 'ace-incline', 'exrx-incline-db', 'ijerph-2020', 'hdemg-2022', 'barnett-1995', 'saeterbakken-2011', 'frontiers-2024', 'app']),
+  },
+
+  'lat-pulldown': {
+    id: 'lat-pulldown',
+    name: 'משיכה בפולי עליון',
+    sub: 'מוט רחב, אחיזה עליונה, אל החזה העליון',
+    nameEn: 'Lat Pulldown',
+    aliases: ['משיכה בפולי עליון', 'פולי עליון', 'משיכת פולי עליון', 'פולי עליון לחזה', 'Lat Pulldown'],
+    equipment: ['מכשיר פולי עליון (כבל עם מוט רחב)', 'מושב עם רפידות לירכיים'],
+    muscles: { main: ['גב רחב (לאטס)'], helping: ['יד קדמית', 'כתף אחורית', 'שרירי אמצע הגב (בין השכמות)'] },
+    movement: 'יושבים מתחת לכבל, מושכים את המוט מלמעלה אל החזה העליון ומחזירים אותו לאט עד שהידיים ישרות.',
+    setup: [
+      { he: 'מכוונים את רפידות הירכיים כך שיהיו צמודות לירכיים: הגוף לא מתרומם מהמושב. כפות הרגליים שטוחות על הרצפה.', src: ['nfpt-pulldown'] },
+      { he: 'אחיזה עליונה (כפות הידיים קדימה), האגודל סביב המוט, רחבה מהכתפיים, על החלק הישר של המוט.', src: ['catalyst-pulldown', 'lusk-2010', 'signorile-2002'] },
+      { he: 'נשענים מעט לאחור, עד כ־30°, ונשארים בזווית הזאת לאורך כל הסט.', src: ['ace-pulldown', 'nfpt-pulldown'] },
+      { he: 'מתחילים כשהידיים ישרות למעלה.', src: ['nasm-pulldown'] },
+    ],
+    execution: [
+      { he: 'קודם מורידים את הכתפיים (השכמות למטה), ורק אז מושכים עם המרפקים.', src: ['nasm-pulldown'] },
+      { he: 'המרפקים יורדים למטה ומעט לאחור, אל הצלעות. חושבים על משיכה עם הגב, לא עם הידיים.', src: ['nasm-pulldown', 'snyder-2009'] },
+      { he: 'המוט יורד מלפני הפנים אל החזה העליון, ממש מתחת לעצם הבריח. החזה נפתח לכיוון המוט.', src: ['healthline-pulldown', 'nasm-pulldown', 'signorile-2002'] },
+      { he: 'מחזירים לאט, כשתי שניות, עד שהידיים ישרות. המשקל לא מושך את הידיים למעלה.', src: ['nfpt-pulldown'] },
+    ],
+    breathing: [
+      { he: 'דרך מקובלת: שואפים כשמושכים למטה (החזה מתרחב), נושפים כשהמוט עולה. מקורות אחרים מציעים את ההפך.', src: ['tomsguide-pulldown'] },
+      { he: 'העיקר: הגוף יציב, ולא עוצרים את האוויר לאורך כל הסט.', src: ['app'] },
+    ],
+    mistakes: [
+      { he: 'תנופה ונדנוד של הגוף. אם אי אפשר בלי לנדנד, המשקל כבד מדי.', src: ['nfpt-pulldown'] },
+      { he: 'נטייה גדולה מדי לאחור, עד שזה הופך לחתירה.', src: ['ace-pulldown'] },
+      { he: 'משיכה אל מאחורי הראש.', src: ['signorile-2002'] },
+      { he: 'כתפיים מורמות אל האוזניים בתחתית.', src: ['nasm-pulldown'] },
+      { he: 'עלייה מהירה: המשקל ״זורק״ את הידיים למעלה.', src: ['nfpt-pulldown'] },
+    ],
+    safety: [...SAFETY, { he: 'בסוף הסט: מחזירים את המוט למעלה בשליטה לפני שקמים, לא עוזבים אותו באמצע.', src: ['app'] }],
+    phases: [
+      { id: 'start', label: 'התחלה', from: 0, to: 0.6, cue: 'ידיים ישרות למעלה, ירכיים מתחת לרפידות, נטייה קלה לאחור.' },
+      { id: 'pull', label: 'משיכה', from: 0.6, to: 1.6, cue: 'כתפיים למטה, ואז המרפקים יורדים אל הצלעות.' },
+      { id: 'squeeze', label: 'למטה', from: 1.6, to: 1.95, cue: 'המוט מול החזה העליון, החזה פתוח. רגע קצר.' },
+      { id: 'return', label: 'חזרה', from: 1.95, to: 3.95, cue: 'מחזירים לאט, כשתי שניות. הגוף לא זז.' },
+      { id: 'finish', label: 'סיום', from: 3.95, to: 4.6, cue: 'ידיים ישרות למעלה. מכאן חזרה נוספת.' },
+    ],
+    model: {
+      url: pulldownModel,
+      duration: 4.6,
+      views: {
+        side: { pos: [3.1, 1.35, 0.1], target: [0, 1.15, 0.1] },
+        front: { pos: [0, 1.55, 3.2], target: [0, 1.15, 0] },
+        angle: { pos: [2.3, 1.75, 2.3], target: [0, 1.1, 0] },
+      },
+      stills: [
+        { src: pulldownStill1, phase: 'start' },
+        { src: pulldownStill2, phase: 'squeeze' },
+        { src: pulldownStill3, phase: 'return' },
+      ],
+      credit: 'הדמות: MakeHuman / MPFB2 (רישיון CC0). התנועה, הציוד והאנימציה נבנו במיוחד עבור הסט הבא, בלי לכידת תנועה ובלי נכסים בתשלום.',
+      licence: 'CC0 1.0 (הדמות); קוד הבנייה ב־guide-src',
+      checked: [
+        'נטייה לאחור: 20° מהאנך, קבועה לאורך החזרה',
+        'אחיזה: 66 ס״מ, פי 1.5 בערך מרוחב מפרקי הכתפיים',
+        'למטה: המוט מול החזה העליון, כ־4 ס״מ לפניו; המרפקים כ־20 ס״מ מתחת לכתפיים ומעט מאחוריהן',
+        'הכתפיים יורדות כ־7 ס״מ ונסוגות כ־3 ס״מ מלמעלה למטה; המוט עובר כ־6 ס״מ לפני הפנים',
+        'קצב: שנייה משיכה, עצירה קצרה, 2 שניות חזרה',
+      ],
+    },
+    confidence: 'high',
+    sources: pick(['plan', 'ace-pulldown', 'nasm-pulldown', 'signorile-2002', 'lusk-2010', 'buonsenso-2025', 'snyder-2009', 'healthline-pulldown', 'catalyst-pulldown', 'nfpt-pulldown', 'tomsguide-pulldown', 'app']),
+  },
+
+  'pec-deck': {
+    id: 'pec-deck',
+    name: 'פרפר במכשיר',
+    sub: 'ידיות, מרפקים מעט כפופים',
+    nameEn: 'Machine Fly (Pec Deck)',
+    aliases: ['פרפר במכשיר', 'פרפר מכשיר', 'פק דק', 'Pec Deck', 'Machine Fly', 'Butterfly'],
+    equipment: ['מכשיר פרפר (פק דק) עם ידיות', 'מושב ומשענת גב'],
+    muscles: { main: ['חזה גדול'], helping: ['כתף קדמית'] },
+    movement: 'יושבים עם הגב למשענת, מקרבים את הידיות בקשת עד מול החזה ופותחים לאט עד קו החזה.',
+    setup: [
+      { he: 'מכוונים את גובה המושב כך שהידיות בגובה אמצע החזה, מעט מתחת לכתפיים.', src: ['gravitus-pecdeck'] },
+      { he: 'ראש, גב וישבן על המשענת, כפות הרגליים על הרצפה. החזה פתוח, הכתפיים למטה.', src: ['nautilus-mistakes'] },
+      { he: 'אחיזה סגורה בידיות, המרפקים מעט כפופים. הזווית הזאת נשארת קבועה כל הזמן.', src: ['wiki-machine-fly', 'nautilus-mistakes'] },
+      { he: 'יש מכשירים עם רפידות למרפקים במקום ידיות: אותה תנועה, דוחפים עם האמות.', src: ['wiki-machine-fly'] },
+    ],
+    execution: [
+      { he: 'מקרבים את שתי הידיות יחד בקשת, עד שהן כמעט נוגעות מול החזה.', src: ['wiki-machine-fly', 'exrx-seated-fly'] },
+      { he: 'הזרועות הן שזזות: המרפקים לא נפתחים ולא נסגרים, והידיים לא ״דוחפות״.', src: ['wiki-machine-fly', 'nautilus-mistakes'] },
+      { he: 'רגע קצר של כיווץ בחזה, ואז פותחים לאט, כשתי שניות.', src: ['gravitus-pecdeck'] },
+      { he: 'פותחים רק עד שהידיים בערך בקו החזה. לא נותנים למכשיר למשוך את הידיים אל מאחורי הגוף.', src: ['nautilus-mistakes', 'muscleinsider-pecdeck'] },
+    ],
+    breathing: [
+      { he: 'נושפים כשמקרבים את הידיות, שואפים כשפותחים.', src: ['motra-pecdeck'] },
+    ],
+    mistakes: [
+      { he: 'פתיחה רחוקה מדי לאחור, מעבר לקו הגוף.', src: ['nautilus-mistakes', 'muscleinsider-pecdeck'] },
+      { he: 'כיפוף ויישור המרפקים בזמן התנועה (הופך ללחיצה).', src: ['nautilus-mistakes'] },
+      { he: 'כתפיים מורמות, או רכינה קדימה מהמשענת.', src: ['nautilus-mistakes'] },
+      { he: 'משקל כבד מדי: הטכניקה נשברת והכתף מקבלת את העומס.', src: ['gravitus-pecdeck'] },
+    ],
+    safety: [...SAFETY, { he: 'עם רקע של בעיות בכתף: לבדוק עם המאמן לפני התרגיל.', src: ['ace-chest-study'] }],
+    phases: [
+      { id: 'start', label: 'התחלה', from: 0, to: 0.6, cue: 'הידיים פתוחות בקו החזה, מרפקים מעט כפופים, הגב על המשענת.' },
+      { id: 'close', label: 'סגירה', from: 0.6, to: 1.6, cue: 'מקרבים את הידיות בקשת. זווית המרפק לא משתנה.' },
+      { id: 'squeeze', label: 'כיווץ', from: 1.6, to: 1.95, cue: 'הידיות כמעט נוגעות מול החזה. רגע קצר.' },
+      { id: 'open', label: 'פתיחה', from: 1.95, to: 3.95, cue: 'פותחים לאט, כשתי שניות, רק עד קו החזה.' },
+      { id: 'finish', label: 'סיום', from: 3.95, to: 4.6, cue: 'הידיים שוב בקו החזה. מכאן חזרה נוספת.' },
+    ],
+    model: {
+      url: flyModel,
+      duration: 4.6,
+      views: {
+        side: { pos: [3.1, 1.25, 0.25], target: [0, 1.0, 0.25] },
+        front: { pos: [0, 1.6, 3.2], target: [0, 1.0, 0.1] },
+        angle: { pos: [1.9, 2.3, 2.2], target: [0, 0.95, 0.15] },
+      },
+      stills: [
+        { src: flyStill1, phase: 'start' },
+        { src: flyStill2, phase: 'squeeze' },
+        { src: flyStill3, phase: 'open' },
+      ],
+      credit: 'הדמות: MakeHuman / MPFB2 (רישיון CC0). התנועה, הציוד והאנימציה נבנו במיוחד עבור הסט הבא, בלי לכידת תנועה ובלי נכסים בתשלום.',
+      licence: 'CC0 1.0 (הדמות); קוד הבנייה ב־guide-src',
+      checked: [
+        'הידיות בגובה קו הפטמות (אמצע החזה), 8 ס״מ מתחת למפרקי הכתפיים',
+        'המרפק כפוף מעט (155°) ונשאר באותה זווית לאורך כל החזרה',
+        'התחלה: הידיים 8° לפני קו הכתפיים, לא מאחוריו. סוף: 14 ס״מ בין מרכזי הידיות',
+        'כל ידית סובבת סביב ציר אנכי שעובר דרך מפרק הכתף',
+        'קצב: שנייה סגירה, עצירה קצרה, 2 שניות פתיחה',
+      ],
+    },
+    confidence: 'high',
+    sources: pick(['plan', 'wiki-machine-fly', 'exrx-seated-fly', 'gravitus-pecdeck', 'nautilus-mistakes', 'muscleinsider-pecdeck', 'motra-pecdeck', 'rocha-2007', 'ace-chest-study', 'app']),
   },
 }

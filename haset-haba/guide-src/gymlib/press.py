@@ -1,4 +1,4 @@
-"""One pressing repetition: hold, lower, short pause, press, hold. Shared by every press guide."""
+"""One repetition: hold, move, short pause, move back, hold. Path and solve loop shared by every guide."""
 import json, math
 from mathutils import Vector
 from .scene import ease
@@ -23,9 +23,24 @@ def rep_path(t, top, bottom, PH, lead_down=1.08, lead_up=1.25):
     return Vector((bottom.x + (top.x - bottom.x) * kz, bottom.y + (top.y - bottom.y) * ky, bottom.z + (top.z - bottom.z) * kz))
 
 
-def animate(scene, ath, PH, fps, pose_at, measure_at=('top', 'bottom')):
+def rep_progress(t, PH, go, back):
+    """0 at the start position, 1 at the far end of the rep: eased during phase `go`, 1 between `go` and
+    `back`, eased back to 0 during `back`. Used by the pulls and the fly (concentric first, slow way back)."""
+    g0, g1 = PH[go]
+    b0, b1 = PH[back]
+    if t <= g0 or t >= b1:
+        return 0.0
+    if t < g1:
+        return ease((t - g0) / (g1 - g0))
+    if t < b0:
+        return 1.0
+    return 1.0 - ease((t - b0) / (b1 - b0))
+
+
+def animate(scene, ath, PH, fps, pose_at, measure_at=('top', 'bottom'), far='touch'):
     """pose_at(t) poses the arms (and moves the equipment) for time t and returns the arm solution.
-    Keys every frame; the last frame equals the first (seamless loop). Returns {'top': sol, 'bottom': sol}."""
+    Keys every frame; the last frame equals the first (seamless loop). Returns {'top': sol, 'bottom': sol}:
+    the first frame and the first frame of phase `far` (the far end of the rep)."""
     nframes = scene.frame_end
     keep = {}
     for f in range(0, nframes + 1):
@@ -34,7 +49,7 @@ def animate(scene, ath, PH, fps, pose_at, measure_at=('top', 'bottom')):
         ath.key_arms(f)
         if f == 0:
             keep['top'] = sol
-        elif abs(t - PH['touch'][0]) < 0.5 / fps:
+        elif abs(t - PH[far][0]) < 0.5 / fps:
             keep['bottom'] = sol
     ath.finish(nframes)
     return keep

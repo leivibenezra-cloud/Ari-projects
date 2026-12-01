@@ -250,7 +250,14 @@ server.listen(0, async () => {
   p5.on('pageerror', (e) => errors.push(String(e)))
   p5.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   await openWorkout(p5, base)
-  for (const [day, exName, title] of [['חמישי', 'בנץ אחיזה צרה רוחב הכתפיים', 'בנץ אחיזה צרה'], ['שני', 'חזה עליון דאמבלים', 'חזה עליון עם דאמבלים']]) {
+  // [day, exercise in the plan, guide title, a phase to tap, the clip time range that phase must land in]
+  const others = [
+    ['חמישי', 'בנץ אחיזה צרה רוחב הכתפיים', 'בנץ אחיזה צרה', 'דחיפה', [2.9, 3.97]],
+    ['שני', 'חזה עליון דאמבלים', 'חזה עליון עם דאמבלים', 'דחיפה', [2.9, 3.97]],
+    ['שני', 'משיכה בפולי עליון', 'משיכה בפולי עליון', 'חזרה', [1.9, 3.97]],
+    ['חמישי', 'פרפר במכשיר', 'פרפר במכשיר', 'פתיחה', [1.9, 3.97]],
+  ]
+  for (const [day, exName, title, phaseLabel, [t0, t1]] of others) {
     await p5.getByRole('tab', { name: new RegExp(day) }).click()
     await p5.getByRole('button', { name: new RegExp(`^תרגיל \\d+: ${exName}`) }).click()
     await p5.waitForSelector('.ex-now', { timeout: 5000 })
@@ -260,9 +267,9 @@ server.listen(0, async () => {
     const name = await p5.locator('.guide').getAttribute('aria-label')
     ok(`${exName}: its own guide and model load`, name === `איך מבצעים: ${title}` && await p5.evaluate(() => !!window.__guideViewer), { name })
     await p5.getByRole('button', { name: 'עצירה' }).click()
-    await p5.getByRole('button', { name: 'דחיפה' }).click()
+    await p5.getByRole('button', { name: phaseLabel, exact: true }).click()
     const t = await vt(p5)
-    ok(`${exName}: tapping a phase moves the clip`, t > 2.9 && t < 3.97, { t })
+    ok(`${exName}: tapping a phase moves the clip`, t > t0 && t < t1, { t })
     await closeGuide(p5)
   }
   await ctx3.close()

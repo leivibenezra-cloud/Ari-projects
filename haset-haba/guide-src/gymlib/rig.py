@@ -153,25 +153,31 @@ class Athlete:
     def set_grip(self, wrist_ext=12.0, along=0.06, out=0.030, up=Vector((0, 0, 1)), toward_head=Vector((0, 1, 0))):
         """The wanted hand frame: fingers point `up`, tilted toward the head by wrist_ext (knuckles back),
         palm facing away from the head (pronated, toward the feet). `along`/`out`: where the handle sits
-        relative to the wrist (along the hand, out of the palm)."""
+        relative to the wrist (along the hand, out of the palm). The handle runs along X."""
         self.WRIST_EXT = wrist_ext
         up, th = up.normalized(), toward_head.normalized()
         e = math.radians(wrist_ext)
         d_t = up * math.cos(e) + th * math.sin(e)
-        palm_t = -th
-        self.grip_up, self.grip_fwd = d_t, (palm_t - d_t * palm_t.dot(d_t)).normalized()
-        for s, sg in SIDES:
-            h = self.bhead(f'hand_{s}')
-            d_r = (self.bhead(f'middle_01_{s}') - h).normalized()
-            radial = (self.bhead(f'index_01_{s}') - self.bhead(f'pinky_01_{s}'))
-            palm_r = d_r.cross(radial).normalized()
-            if palm_r.x * sg > 0:   # the palm faces the body in the A pose
-                palm_r = -palm_r
-            F_r = self.O3 @ frame(d_r, palm_r)
-            F_t = frame(d_t, palm_t)
-            R = F_t @ F_r.transposed()
-            palm_n = (palm_t - d_t * palm_t.dot(d_t)).normalized()
-            self.HAND[s] = dict(R=R, off=d_t * along + palm_n * out)
+        for s, _ in SIDES:
+            self.set_hand(s, d_t, -th, along, out)
+
+    def set_hand(self, s, fingers, palm, along=0.06, out=0.030, axis=Vector((1, 0, 0))):
+        """One hand: the fingers (wrist to knuckles) point along `fingers`, the palm faces `palm`, the handle
+        (direction `axis`) sits `along` the hand and `out` of the palm from the wrist."""
+        sg = dict(SIDES)[s]
+        d_t = fingers.normalized()
+        palm_t = (palm - d_t * palm.dot(d_t)).normalized()
+        h = self.bhead(f'hand_{s}')
+        d_r = (self.bhead(f'middle_01_{s}') - h).normalized()
+        radial = (self.bhead(f'index_01_{s}') - self.bhead(f'pinky_01_{s}'))
+        palm_r = d_r.cross(radial).normalized()
+        if palm_r.x * sg > 0:   # the palm faces the body in the A pose
+            palm_r = -palm_r
+        F_r = self.O3 @ frame(d_r, palm_r)
+        F_t = frame(d_t, palm_t)
+        R = F_t @ F_r.transposed()
+        self.grip_up, self.grip_fwd = d_t, palm_t
+        self.HAND[s] = dict(R=R, off=d_t * along + palm_t * out, up=d_t, fwd=palm_t, axis=axis.normalized())
 
     # ------------------------------------------------------------ arms
     def elbow_on_circle(self, s, sg, S, W, abd_target, torso_down, w_abd=0.6):
@@ -204,18 +210,20 @@ class Athlete:
         self.PHI[s] = best[1]
         return best[2]
 
-    def pose_arms(self, grips, abd_target, torso_down):
-        """grips: {side: world point of the handle centre in that hand}. Returns S/E/W per side."""
+    def pose_arms(self, grips, abd_target, torso_down, elbow=None, ant_hint=None):
+        """grips: {side: world point of the handle centre in that hand}. Returns S/E/W per side.
+        elbow(s, sg, S, W) -> E replaces the coach's circle choice; ant_hint(sg): where the biceps faces when the
+        arm is straight (default: toward the head of a lifter lying face up)."""
         out = {}
         for s, sg in SIDES:
             S = self.S[s]
             W = grips[s] - self.HAND[s]['off']
-            E = self.elbow_on_circle(s, sg, S, W, abd_target, torso_down)
+            E = elbow(s, sg, S, W) if elbow else self.elbow_on_circle(s, sg, S, W, abd_target, torso_down)
             # upper arm: the biceps side faces the way the forearm folds (toward the hand)
             fold = (W - E) - (E - S).normalized() * (W - E).dot((E - S).normalized())
-            ant_hint = Vector((-sg * 0.6, 0.8, 0.0))
+            hint = ant_hint(sg) if ant_hint else Vector((-sg * 0.6, 0.8, 0.0))
             k = min(1.0, fold.length / 0.08)
-            ant = (fold.normalized() * k + ant_hint.normalized() * (1 - k)) if fold.length > 1e-6 else ant_hint
+            ant = (fold.normalized() * k + hint.normalized() * (1 - k)) if fold.length > 1e-6 else hint
             R_ua_rest = self.rest_world(f'upperarm_{s}')
             R_ua = frame(E - S, ant)
             # rest frame of the upper arm, re-expressed: its rest Z is the front (biceps) side
@@ -232,18 +240,22 @@ class Athlete:
 
     # ------------------------------------------------------------ fingers wrap the handle
     def curl_fingers(self, grips, radius=BAR_R):
-        """Wrap each finger around a handle along X: the joints aim at points on a ring around it, going over the
-        top toward the palm side (the fingers), and under it from the other side (the thumb): a closed grip."""
+        """Wrap each finger around its handle (axis from set_hand/set_grip): the joints aim at points on a ring
+        around it, going over the top toward the palm side (the fingers), and under it from the other side
+        (the thumb): a closed grip. The thumb closes next to the index finger."""
         R_RING = radius + 0.0095
-        up, fwd = self.grip_up, self.grip_fwd
         P, world = self.P, self.world
         for s, sg in SIDES:
             c = grips[s]
-            axis_a, axis_b = c + Vector((-1, 0, 0)), c + Vector((1, 0, 0))
+            H = self.HAND[s]
+            up, fwd, A = H['up'], H['fwd'], H['axis']
+            axis_a, axis_b = c - A, c + A
+            radial = world(P[f'index_01_{s}'].head) - world(P[f'pinky_01_{s}'].head)
+            thumb_dx = 0.03 if radial.dot(A) > 0 else -0.03
 
             def ring(deg, dx=0.0):
                 t = math.radians(deg)
-                return c + Vector((dx, 0, 0)) + (up * math.cos(t) + fwd * math.sin(t)) * R_RING
+                return c + A * dx + (up * math.cos(t) + fwd * math.sin(t)) * R_RING
             chains = {
                 'index': ((1, 15), (2, 95), (3, 150)), 'middle': ((1, 10), (2, 95), (3, 150)),
                 'ring': ((1, 10), (2, 95), (3, 150)), 'pinky': ((1, 20), (2, 100), (3, 150)),
@@ -260,7 +272,7 @@ class Athlete:
                             self.upd()
                             tip = world(pbn.tail)
                             # fingers keep their own place along the handle; the thumb closes next to the index finger
-                            tgt = ring(deg, (tip.x - c.x) if f != 'thumb' else -sg * 0.03)
+                            tgt = ring(deg, (tip - c).dot(A) if f != 'thumb' else thumb_dx)
                             d_axis, _ = seg_dist(tip, axis_a, axis_b)
                             err = (tip - tgt).length + 4 * max(0, radius + 0.006 - d_axis) + (0.002 * abs(dd) if ax[2] else 0)
                             if best is None or err < best[0]:
@@ -289,15 +301,86 @@ class Athlete:
 
     # ------------------------------------------------------------ animation
     ARM_BONES = ('upperarm', 'lowerarm', 'hand_')
-
     def key_arms(self, f):
+        """Keys the arms, plus any bone that moves during the rep (shrug(), bend_spine())."""
         for s, _ in SIDES:
-            for n in (f'upperarm_{s}', f'lowerarm_{s}', f'hand_{s}'):
-                self.P[n].keyframe_insert('rotation_quaternion', frame=f)
+            for n in ('upperarm_', 'lowerarm_', 'hand_'):
+                self.P[n + s].keyframe_insert('rotation_quaternion', frame=f)
+        for n in self.__dict__.get('KEYED', ()):
+            self.P[n].keyframe_insert('rotation_quaternion', frame=f)
+
+    def _moving(self, *names):
+        k = self.__dict__.setdefault('KEYED', [])
+        for n in names:
+            if n not in k:
+                k.append(n)
+
+    def bend_spine(self, deg, bones=('spine_02', 'spine_03'), keep_gaze=True):
+        """Upper back extension for this frame ("chest up"), split over `bones`; deg > 0 arches back.
+        keep_gaze: the neck turns the other way by the same amount, so the head keeps its angle.
+        Call before shrug(), which re-reads the shoulder joints."""
+        neck = ('neck_01',) if keep_gaze else ()
+        self._moving(*bones, *neck)
+        if not hasattr(self, 'SPINE0'):
+            self.SPINE0 = {b: self.P[b].rotation_quaternion.copy() for b in bones + ('neck_01',)}
+        for b in bones:
+            self.P[b].rotation_quaternion = self.SPINE0[b] @ Quaternion((1, 0, 0), math.radians(self.SPINE_SIGN * deg / len(bones)))
+        if keep_gaze:
+            self.P['neck_01'].rotation_quaternion = self.SPINE0['neck_01'] @ Quaternion((1, 0, 0), math.radians(-self.NECK_SIGN * deg))
+        self.upd()
+
+    def calibrate_spine(self):
+        """Which way a local X turn of spine_03 moves the neck back (+Y = behind the lifter), as a sign."""
+        pb = self.P['spine_03']
+        q0 = pb.rotation_quaternion.copy()
+        y0 = self.world(self.P['neck_01'].head).y
+        pb.rotation_quaternion = q0 @ Quaternion((1, 0, 0), math.radians(5))
+        self.upd()
+        y1 = self.world(self.P['neck_01'].head).y
+        pb.rotation_quaternion = q0
+        self.upd()
+        self.SPINE_SIGN = 1 if y1 > y0 else -1
+        pb = self.P['neck_01']
+        q0 = pb.rotation_quaternion.copy()
+        y0 = self.world(self.P['head'].tail).y
+        pb.rotation_quaternion = q0 @ Quaternion((1, 0, 0), math.radians(5))
+        self.upd()
+        y1 = self.world(self.P['head'].tail).y
+        pb.rotation_quaternion = q0
+        self.upd()
+        self.NECK_SIGN = 1 if y1 > y0 else -1
+
+    def shrug(self, elevate=0.0, retract=0.0):
+        """Shoulder girdle for this frame, on top of the settled pose: elevate > 0 lifts the shoulders (arms
+        overhead), < 0 pulls them down; retract > 0 pulls them back. Updates self.S (the shoulder joints)."""
+        self._moving('clavicle_l', 'clavicle_r')
+        if not hasattr(self, 'CLAV0'):
+            self.CLAV0 = {s: self.P[f'clavicle_{s}'].rotation_quaternion.copy() for s, _ in SIDES}
+        for s, sg in SIDES:
+            pb = self.P[f'clavicle_{s}']
+            pb.rotation_quaternion = self.CLAV0[s] @ Quaternion((1, 0, 0), math.radians(-retract)) \
+                @ Quaternion((0, 0, 1), math.radians(self.CLAV_UP_SIGN[s] * elevate))
+        self.upd()
+        self.S = {s: self.world(self.P[f'upperarm_{s}'].head) for s, _ in SIDES}
+
+    def calibrate_shrug(self):
+        """Find which way the clavicle's local Z turns lifts the shoulder, per side (bone axes are mirrored)."""
+        self.CLAV_UP_SIGN = {}
+        for s, _ in SIDES:
+            pb = self.P[f'clavicle_{s}']
+            q0 = pb.rotation_quaternion.copy()
+            z0 = self.world(self.P[f'upperarm_{s}'].head).z
+            pb.rotation_quaternion = q0 @ Quaternion((0, 0, 1), math.radians(5))
+            self.upd()
+            z1 = self.world(self.P[f'upperarm_{s}'].head).z
+            pb.rotation_quaternion = q0
+            self.upd()
+            self.CLAV_UP_SIGN[s] = 1 if z1 > z0 else -1
 
     def finish(self, nframes):
+        moving = ('upperarm', 'lowerarm', 'hand_')
         for pb in self.P:
-            if not any(k in pb.name for k in self.ARM_BONES):
+            if not any(k in pb.name for k in moving) and pb.name not in self.__dict__.get('KEYED', ()):
                 pb.keyframe_insert('rotation_quaternion', frame=0)
                 pb.keyframe_insert('rotation_quaternion', frame=nframes)
         act = self.arm.animation_data.action

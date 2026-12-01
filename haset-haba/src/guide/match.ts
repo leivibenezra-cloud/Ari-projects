@@ -5,7 +5,7 @@
    looks close (another bar, a machine, another angle, pins...) never gets an animation:
    it is either another exercise or needs a person to check it. */
 
-export type GuideId = 'barbell-bench-press' | 'close-grip-bench-press' | 'incline-dumbbell-press'
+export type GuideId = 'barbell-bench-press' | 'close-grip-bench-press' | 'incline-dumbbell-press' | 'lat-pulldown' | 'pec-deck'
 export type Match = { id: GuideId; confidence: 'high' } | { id: GuideId; confidence: 'review'; why: string }
 
 export const normName = (s: string) =>
@@ -40,6 +40,24 @@ const INCLINE_DB = new Set([
   'incline dumbbell chest press',
 ].map(normName))
 
+/** Every known name for the wide overhand lat pulldown to the chest, normalised. Not: close/V grip, underhand,
+    behind the neck, one arm, straight arms, the triceps pushdown on the same pulley. */
+const PULLDOWN = new Set([
+  'משיכה בפולי עליון', 'משיכת פולי עליון', 'פולי עליון', 'פולי עליון לחזה', 'משיכה בפולי עליון לחזה',
+  'משיכה בפולי עליון אחיזה רחבה', 'פולי עליון אחיזה רחבה', 'משיכת פולי עליון אחיזה רחבה', 'פולי עליון רחב',
+  'משיכה בפולי עליון לפנים', 'פולי עליון מלפנים', 'משיכה לחזה בפולי עליון', 'מתח בפולי', 'מתח בפולי עליון',
+  'lat pulldown', 'lat pull down', 'lat pulldowns', 'wide grip lat pulldown', 'wide grip pulldown', 'lat pulldown wide grip',
+  'front lat pulldown', 'cable lat pulldown', 'pulldown', 'pull down', 'lat pull',
+].map(normName))
+
+/** Every known name for the seated machine fly / pec deck (chest), normalised. Not: the reverse fly (rear delt). */
+const PEC_DECK = new Set([
+  'פרפר במכשיר', 'פרפר מכשיר', 'פרפר במכונה', 'פרפר מכונה', 'מכשיר פרפר', 'מכונת פרפר', 'פרפר בישיבה במכשיר',
+  'פרפר לחזה במכשיר', 'פרפר חזה במכשיר', 'פרפר חזה מכשיר', 'פק דק', 'פרפר בפק דק', 'פרפר פק דק', 'פק דק פרפר',
+  'pec deck', 'pec deck fly', 'pec dec', 'pec fly', 'pec fly machine', 'machine fly', 'machine chest fly', 'seated machine fly',
+  'butterfly', 'butterfly machine', 'machine flye', 'lever seated fly',
+].map(normName))
+
 /** Words that make it a different exercise (or a variation we have not built). */
 const OTHER = /(דאמבל|דמבל|משקולות יד|משקולת|מכונה|מכשיר|סמית|שיפוע|עליון|תחתון|צרה|צר|פין|פינים|רצפה|עצירה|כבל|פולי|dumbbell|\bdb\b|machine|smith|incline|decline|close|narrow|pin|floor|spoto|pause|cable|board)/
 
@@ -51,6 +69,8 @@ export function guideFor(name: string): Match | null {
   if (BENCH.has(n)) return { id: 'barbell-bench-press', confidence: 'high' }
   if (CLOSE.has(n)) return { id: 'close-grip-bench-press', confidence: 'high' }
   if (INCLINE_DB.has(n)) return { id: 'incline-dumbbell-press', confidence: 'high' }
+  if (PULLDOWN.has(n)) return { id: 'lat-pulldown', confidence: 'high' }
+  if (PEC_DECK.has(n)) return { id: 'pec-deck', confidence: 'high' }
   if (OTHER.test(n)) return null
   if (MAYBE.test(n)) return { id: 'barbell-bench-press', confidence: 'review', why: 'השם לא אומר בבירור איזה ציוד ואיזה ספסל' }
   return null

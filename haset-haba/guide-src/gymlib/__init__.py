@@ -2,6 +2,7 @@
   scene      scene, materials, helpers, GLB export
   paint      vertex colours: working muscles and clothes
   equipment  bar, plates, flat and incline bench, dumbbells
-  rig        the athlete: placing, arm/leg IK, closed grip, landmarks, keyframes
-  press      one pressing rep: path over time, per-frame solve, measurements
+  machines   lat pulldown station, pec deck, weight stacks, cables
+  rig        the athlete: placing, arm/leg IK, closed grip, shoulder girdle, landmarks, keyframes
+  press      one rep: path over time (press / pull / fly), per-frame solve, measurements
 """

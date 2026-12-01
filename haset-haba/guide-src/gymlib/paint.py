@@ -11,8 +11,10 @@ MAIN, HELP = 1.0, 0.55
 
 
 def paint_body(arm, body, muscles):
-    """muscles: {'pec': w, 'pec_upper': w, 'delt': w, 'tri': w}; w is MAIN, HELP or 0.
-    'pec' is the whole chest; 'pec_upper' (if given) overrides it on the clavicular (upper) part."""
+    """muscles: {'pec': w, 'pec_upper': w, 'delt': w, 'tri': w, 'lat': w, 'mid_back': w, 'rear_delt': w,
+    'bi': w}; w is MAIN, HELP or 0. 'pec' is the whole chest; 'pec_upper' (if given) overrides it on the
+    clavicular (upper) part. 'lat' = latissimus dorsi with teres major; 'mid_back' = rhomboids and the middle/lower
+    trapezius between the shoulder blades; 'bi' = biceps and brachialis (front of the upper arm)."""
     m_body = material('Body', srgb('#8f8a80'), 0, 0.62)
     m_eye = material('Eye', srgb('#1a1918'), 0, 0.3)
     body.data.materials.append(m_body)
@@ -26,6 +28,7 @@ def paint_body(arm, body, muscles):
     w_pec = muscles.get('pec', 0.0)
     w_up = muscles.get('pec_upper', w_pec)
     w_delt, w_tri = muscles.get('delt', 0.0), muscles.get('tri', 0.0)
+    w_lat, w_mid, w_rd, w_bi = (muscles.get(k, 0.0) for k in ('lat', 'mid_back', 'rear_delt', 'bi'))
     col = body.data.color_attributes.new('Col', 'BYTE_COLOR', 'POINT')
     weights = {g.index: g.name for g in body.vertex_groups}
     for v in body.data.vertices:
@@ -55,7 +58,25 @@ def paint_body(arm, body, muscles):
         if 0.15 < t < 0.92 and vw.get(f'upperarm_{side}', 0) > 0.3:
             # the arm hangs in an A pose, its back faces +Y
             tri = smooth(0.0, 0.02, p.y - (ua0.y + (ua1.y - ua0.y) * t) - 0.005)
-        r = max(pec_r, w_delt * delt, w_tri * tri)
+        # biceps: front of the upper arm (the mirror of the triceps)
+        bi = 0.0
+        if w_bi and 0.12 < t < 0.9 and vw.get(f'upperarm_{side}', 0) > 0.3:
+            bi = smooth(0.0, 0.02, (ua0.y + (ua1.y - ua0.y) * t) - p.y - 0.005)
+        # back of the torso (rest mesh: +Y is the back)
+        lat = mid = rd = 0.0
+        if (w_lat or w_mid) and arm_w < 0.35:
+            back = smooth(-0.045, 0.0, p.y) if ax > 0.12 else smooth(0.0, 0.03, p.y)
+            # latissimus: from the low back (beside the spine) up and out to the armpit
+            z_hi = 1.26 + 0.11 * smooth(0.06, 0.15, ax)
+            x_min = 0.02 + 0.07 * smooth(1.12, 1.27, p.z)
+            lat = back * smooth(1.02, 1.06, p.z) * (1 - smooth(z_hi - 0.03, z_hi, p.z)) * smooth(x_min, x_min + 0.025, ax)
+            # rhomboids + middle/lower trapezius: between the shoulder blades
+            mid = smooth(0.02, 0.045, p.y) * smooth(1.19, 1.24, p.z) * (1 - smooth(1.43, 1.47, p.z)) * (1 - smooth(0.09, 0.12, ax))
+            mid *= 1 - lat
+        if w_rd:
+            d_back = (p - (sh + Vector((0.02 if side == 'l' else -0.02, 0.05, -0.03)))).length
+            rd = (1 - smooth(0.04, 0.075, d_back)) * smooth(-0.01, 0.02, p.y - sh.y)
+        r = max(pec_r, w_delt * delt, w_tri * tri, w_bi * bi, w_lat * lat, w_mid * mid, w_rd * rd)
         # clothes
         g = b = 0.0
         fore_w = arm_w - vw.get(f'upperarm_{side}', 0)

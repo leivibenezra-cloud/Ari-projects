@@ -9,7 +9,7 @@ They are run by hand (by Claude), not by `npm run build`.
 |---|---|---|---|
 | Human body, shape targets, skeleton (`game_engine` rig) and its skin weights | MakeHuman / MPFB2 data files, `makehumancommunity/mpfb2` (`src/mpfb/data`), commit d9648f3 | CC0 1.0 (the project's `LICENSE.ASSETS.md`; its `LICENSE.md` §D says output is the user's own) | yes |
 | MPFB2 program code (GPL-3.0) | not used: `human.py` reads the data files itself | n/a | no |
-| Posing, motion, bar, plates, benches, dumbbells, clothes colours | written here (`gymlib/`, exercise files) | ours | yes |
+| Posing, motion, bar, plates, benches, dumbbells, cable machines (lat pulldown, pec deck), clothes colours | written here (`gymlib/`, exercise files) | ours | yes |
 | three.js 0.187 (engine) | npm | MIT | yes |
 | gltfpack 0.25 (compression, build step only) | npm | MIT | no |
 
@@ -18,11 +18,16 @@ No motion capture, no Mixamo, no paid or "personal use" assets.
 ## Layout
 - `human.py` – the body from the CC0 data files (mesh, shape targets, `game_engine` skeleton, weights).
 - `gymlib/` – shared library: `scene` (scene, materials, export), `paint` (working muscles + clothes as vertex
-  colours), `equipment` (bar + plates, flat bench, incline bench, dumbbells), `rig` (placing the athlete on a
-  bench, leg IK with feet flat, closed pronated grip, arm IK with the coach's elbow choice, fingers around a handle,
-  landmarks), `press` (one rep: hold, 2 s down, pause, 1 s up, hold; per-frame solve; report).
+  colours: chest, upper chest, front/rear shoulder, triceps, biceps, lats, mid back), `equipment` (bar + plates,
+  flat bench, incline bench, dumbbells), `machines` (lat pulldown station, pec deck with levers, weight stacks,
+  cables; moving parts are separate objects), `rig` (placing the athlete on a bench or seat, leg IK with feet flat,
+  closed grip on a handle in any direction (`set_hand`), arm IK with the coach's elbow choice or a pole
+  (`pose_arms(elbow=...)`), shoulder girdle up/down/back per frame (`shrug`), chest up (`bend_spine`), fingers
+  around a handle, landmarks), `press` (one rep: `rep_path` for presses, `rep_progress` for pulls and flies;
+  per-frame solve; report).
 - One short file per exercise with its technique targets and numbers:
-  `bench_press.py`, `close_grip_bench.py` (both via `flat_barbell.py`), `incline_db_press.py`.
+  `bench_press.py`, `close_grip_bench.py` (both via `flat_barbell.py`), `incline_db_press.py`, `lat_pulldown.py`,
+  `pec_deck.py`.
 - `<exercise>-report.json` – the measured technique numbers; copied into `src/guide/catalog.ts` (`model.checked`).
 - `shoot.cjs` + `sheet/` – pictures through the app's own viewer: an 8-frame contact sheet (side + front, 4 moments)
   to check the motion by eye, and the 3 stills for phones without 3D.
@@ -36,7 +41,10 @@ npx gltfpack@0.25.0 -i out.glb -o ../src/guide/assets/close-grip-bench.glb -cc -
 node shoot.cjs close-grip-bench-press sheet.png stills   # run from haset-haba/; stills go to src/guide/assets
 ```
 A build takes ~3 s. Tunable from the environment: flat bars `GRIP_HALF` (m), `ELBOW_ABD` (deg), `TOUCH_DY` (m),
-`ARM_FIX`, `RETRACT`, `REACH`; incline `ANGLE`, `TOP_X`, `BOT_X`, `CLEAR`, `WRIST_EXT`.
+`ARM_FIX`, `RETRACT`, `REACH`; incline `ANGLE`, `TOP_X`, `BOT_X`, `CLEAR`, `WRIST_EXT`; pulldown `LEAN`, `GRIP_HALF`,
+`CH_Z`, `GAP`, `UP_TOP`, `DOWN_BOT`, `BACK_BOT`, `CHEST_UP`, `HEAD_FWD`, `EL_OUT`, `EL_BACK`; pec deck `BACK_LEAN`,
+`DROP`, `ELBOW`, `OPEN`, `CLOSE_X`, `EL_BACK`, `EL_DOWN`. `MUSCLES=1 node shoot.cjs ...` lights the working muscles
+on the sheet. Every guide has five phases (hold, move, far end, move back, hold); shoot.cjs reads them by order.
 
 ## Adding an exercise (same family or new)
 1. A spec file: equipment, where the body is, the path of the handle(s) over time, the numbers to report.
@@ -54,6 +62,11 @@ A build takes ~3 s. Tunable from the environment: flat bars `GRIP_HALF` (m), `EL
   circle of possible elbows to keep the forearm near vertical and the upper arm near the aimed angle from the torso.
 - Dumbbells: at the bottom they stop where their inner heads clear the body by ~1 cm (measured, not guessed).
 - Fingers and thumb are bent joint by joint onto a ring around the handle (closed grip).
+- Lat pulldown: seated, leaning back 20 deg, bar straight down from the pulley (the cable stays vertical). The
+  shoulders go down and back first, then the elbows (pole: out, down, a little back); the chest lifts 6 deg toward
+  the bar while the neck keeps the eyes forward. The bar stops 4 cm in front of the upper chest.
+- Pec deck: each lever turns about a vertical axis through the shoulder joint, so the elbow angle (155 deg) stays
+  the same through the arc; the hands start 8 deg in front of the shoulder line, never behind it.
 - Body colours are vertex colours: R = working muscles (1 main, 0.55 helping; the upper chest can differ from
   the rest of the chest), G/B = clothes.
 
