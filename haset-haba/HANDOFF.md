@@ -94,7 +94,8 @@ something listed there.
      breastbone, upper arm ~37 deg), חזה עליון דאמבלים (bench 30 deg, 35 kg dumbbells). Library refactor done
      (bench press rebuilt from it, numbers within 1 mm / 0.1 deg). פין בנץ NOT built: Leivi must confirm what it is
      first (assumed pin press from rack pins at about chest height; "עבודה על כוח מתפרץ" = explosive press).
-     Open for the coach: incline angle (built 30 deg; 45 also common).
+     Open for the coach: incline angle (built 30 deg; 45 also common). Leivi approved; LIVE on production
+     2026-12-01 (create_deployment from haset-haba-app @3b39f3c).
   2. cables/machines: משיכה בפולי עליון, פשיטת מרפקים פולי עליון, חתירה במכשיר, פרפר במכשיר, כתף אחורית
   3. arms: יד קדמי מוט W, כפיפת מרפקים בישיבה עם משקולות יד
   4. legs: דדליפט, לחיצות רגליים, תאומים
