@@ -1,0 +1,56 @@
+{
+ "top": {
+  "bar": [
+   0.0,
+   0.119,
+   1.141
+  ],
+  "upper_arm_to_torso_deg": 85.4,
+  "forearm_from_vertical_front_deg": 6.7,
+  "forearm_from_vertical_side_deg": 6.4,
+  "elbow_below_bench_top_m": -0.365,
+  "elbow_extension_deg": 166.4
+ },
+ "bottom": {
+  "bar": [
+   0.0,
+   -0.012,
+   0.689
+  ],
+  "upper_arm_to_torso_deg": 52.9,
+  "forearm_from_vertical_front_deg": 13.7,
+  "forearm_from_vertical_side_deg": 11.4,
+  "elbow_below_bench_top_m": 0.079,
+  "elbow_extension_deg": 39.4
+ },
+ "duration_s": 4.6,
+ "phases_s": {
+  "start": [
+   0.0,
+   0.6
+  ],
+  "lower": [
+   0.6,
+   2.6
+  ],
+  "touch": [
+   2.6,
+   2.95
+  ],
+  "press": [
+   2.95,
+   3.95
+  ],
+  "finish": [
+   3.95,
+   4.6
+  ]
+ },
+ "grip_width_m": 0.65,
+ "shoulder_joint_width_m": 0.437,
+ "grip_to_shoulder_joint_ratio": 1.49,
+ "bar_travel_vertical_m": 0.452,
+ "bar_travel_horizontal_m": 0.131,
+ "touch_point": "nipple line",
+ "chest_top_z": 0.671
+}

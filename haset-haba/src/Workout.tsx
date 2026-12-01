@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { Day, Exercise, Program, SetLog } from './model'
 import { groupOf } from './model'
 import { bestBefore, editSet, getState, historyOf, lastNote, logSet, sessionFor, setExerciseNote, undoSet, useStore } from './store'
@@ -11,6 +11,10 @@ import type { Msg } from './motivation/library'
 import { ackMissed, pick, pickMood, setRecovery } from './motivation/engine'
 import { MOOD_LABEL, type Mood } from './motivation/library'
 import { Line, missedDay, useMoment } from './motivation/ui'
+import { guideFor } from './guide/match'
+
+// the guide screen and its 3D engine load only when someone taps "איך מבצעים?"
+const GuideScreen = lazy(() => import('./guide/GuideScreen'))
 
 export function pickDay(p: Program): Day | null {
   const wd = new Date().getDay()
@@ -193,6 +197,8 @@ const ExerciseRow = memo(function ExerciseRow(props: {
   const prevNote = useMemo(() => lastNote(getState(), ex.name, ex.reps), [ex.name, ex.reps])
   const [editing, setEditing] = useState<number | null>(null)
   const [noteOpen, setNoteOpen] = useState(false)
+  const guide = useMemo(() => guideFor(ex.name), [ex.name])
+  const [guideOpen, setGuideOpen] = useState(false)
   // a set is a record if it beat everything before today and every earlier set today
   const isRecordSet = (i: number) => {
     const wv = logs[i]?.w
@@ -286,6 +292,9 @@ const ExerciseRow = memo(function ExerciseRow(props: {
           ))}</> : 'אין עדיין אימון קודם בתרגיל הזה.'}
         </p>
         <span className="foot-btns">
+          {guide?.confidence === 'high' && (
+            <button className="link strong" onClick={() => { tap(); setGuideOpen(true) }}><Icon name="play" size={16} />איך מבצעים?</button>
+          )}
           <button className="link" onClick={() => { tap(); setNoteOpen((v) => !v) }}><Icon name="edit" size={16} />{props.note ? 'ההערה שלי' : 'הערה'}</button>
           {done > 0 && <button className="link" onClick={props.onUndo}><Icon name="undo" size={16} />ביטול הסט האחרון</button>}
         </span>
@@ -299,6 +308,11 @@ const ExerciseRow = memo(function ExerciseRow(props: {
             placeholder="למשל: אחיזה רחבה יותר, הכתף הימנית מרגישה"
             onBlur={(e) => props.onNote(e.target.value)} />
         </label>
+      )}
+      {guideOpen && guide && (
+        <Suspense fallback={null}>
+          <GuideScreen id={guide.id} onClose={() => setGuideOpen(false)} />
+        </Suspense>
       )}
       {editing != null && logs[editing] && (
         <SetEditor

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "apk": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug",
-    "check:motivation": "esbuild scripts/check-motivation.ts --bundle --platform=node --outfile=node_modules/.cache/cm.cjs --log-level=error --define:import.meta.env.VITE_DEMO='\"0\"' && node node_modules/.cache/cm.cjs"
+    "check:motivation": "esbuild scripts/check-motivation.ts --bundle --platform=node --outfile=node_modules/.cache/cm.cjs --log-level=error --define:import.meta.env.VITE_DEMO='\"0\"' && node node_modules/.cache/cm.cjs",
+    "check:guide-names": "esbuild scripts/check-guide-names.ts --bundle --platform=node --outfile=node_modules/.cache/cg.cjs --log-level=error && node node_modules/.cache/cg.cjs",
+    "check:guide": "node scripts/check-guide.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
@@ -21,12 +23,14 @@
     "@fontsource/karantina": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "0.187.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",

@@ -9,3 +9,5 @@ android/app/build/
 android/build/
 android/capacitor-cordova-android-plugins/build/
 android/app/src/main/assets/public/
+guide-src/check-*.png
+guide-src/__pycache__/

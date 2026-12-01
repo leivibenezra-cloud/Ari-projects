@@ -69,6 +69,22 @@ something listed there.
   `src/assets/photos/*.webp`, mapped in `src/photos.ts`. Replace: same file name in `photos/originals/`, run the
   script. Credits: `photos/CREDITS.md`. Unsplash blocks automated downloads; Pexels works.
 
+## Exercise guides in 3D ("איך מבצעים?", added 2026-12-01, PROTOTYPE awaiting Leivi's approval)
+- Only the flat barbell bench press has a guide. Button "איך מבצעים?" in the open exercise card, shown only when
+  the name is an exact known name (`src/guide/match.ts`; variations like פין בנץ / אחיזה צרה / דאמבלים get nothing).
+  **Do not extend to other exercises until Leivi approves the prototype** (stage 8 of his brief).
+- Code: `src/guide/` – `match.ts` (tiny, ships with Workout), `catalog.ts` (content, sources per line, asset licence,
+  measured technique), `GuideScreen.tsx` + `guide.css` (React.lazy chunk), `viewer.ts` (plain three.js 0.187,
+  dynamic import; disposes everything incl. the GL context), `assets/bench-press.glb` (202 KB, meshopt) + 3 stills
+  for phones without WebGL.
+- The .glb is built by `guide-src/build_bench_press.py` (bpy + MakeHuman/MPFB2 CC0 data files, our own motion);
+  see `guide-src/README.md`. No mocap, no paid assets. Content sources: NSCA, ACE, Green & Comfort 2007,
+  Frontiers 2024, Biology of Sport 2021 (most source sites are blocked from this environment: facts came via search
+  excerpts; noted in catalog).
+- Checks: `npm run check:guide-names`, `npm run build && npm run check:guide` (22 browser checks: sizes, throttled
+  load, controls, speed, touch rotation, 15 open/close memory, offline, failed download, no-WebGL).
+- Exercises in the sample plan: 14 distinct. Unclear ones to ask the coach: חתירה במכשיר, כתף אחורית, תאומים.
+
 ## Design (approved by Leivi)
 Dark only: black #0b0b0a, warm white #f3efe6, one accent cobalt #2b4bff (only for "now"/"do").
 Karantina (Hebrew display, huge) + Heebo. Editorial, asymmetric, cinematic B&W photography.

@@ -41,6 +41,7 @@ const paths = {
   share: 'M12 3v12M7 8l5-5 5 5M5 14v5.5h14V14',
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20',
   star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8L12 3.5Z',
+  play: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM10 8.8v6.4l5.2-3.2L10 8.8Z',
 } as const
 
 export function Icon({ name, size = 22 }: { name: keyof typeof paths; size?: number }) {
