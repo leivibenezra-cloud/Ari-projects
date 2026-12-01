@@ -84,6 +84,10 @@ something listed there.
 - Checks: `npm run check:guide-names`, `npm run build && npm run check:guide` (22 browser checks: sizes, throttled
   load, controls, speed, touch rotation, 15 open/close memory, offline, failed download, no-WebGL).
 - Exercises in the sample plan: 14 distinct. Unclear ones to ask the coach: חתירה במכשיר, כתף אחורית, תאומים.
+- 2026-12-01 fix: rotating froze on Leivi's phone. Cause: `controls.update()` inside the frame fires 'change', whose
+  handler booked a second frame, so frames in flight doubled each drag frame. Fixed in `tick` (book once), plus:
+  phones render at 1.5x max, resolution only steps down in the first 6 s and never during a drag.
+  `?diag=1` in the address shows live fps / worst frame / GPU on the 3D stage (for checks on a real phone).
 
 ## Design (approved by Leivi)
 Dark only: black #0b0b0a, warm white #f3efe6, one accent cobalt #2b4bff (only for "now"/"do").

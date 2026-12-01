@@ -12,7 +12,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
 export type View = 'front' | 'side' | 'angle'
-export type ViewerStats = { fps: number; frameMs: number; pixelRatio: number; geometries: number; textures: number; programs: number; triangles: number }
+export type ViewerStats = { fps: number; frameMs: number; worstMs: number; pixelRatio: number; geometries: number; textures: number; programs: number; triangles: number; gpu: string }
 
 export type Viewer = {
   duration: number
@@ -148,8 +148,17 @@ export async function createViewer(host: HTMLElement, opts: ViewerOptions): Prom
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  // phones: 1.5x is sharp enough on a small canvas and saves ~45% of the pixels of 2x (3x screens send 3)
+  const touch = window.matchMedia?.('(pointer: coarse)').matches
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2)
   renderer.setPixelRatio(pixelRatio)
+  const gpu = (() => {
+    try {
+      const gl = renderer.getContext()
+      const ext = gl.getExtension('WEBGL_debug_renderer_info')
+      return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+    } catch { return '?' }
+  })()
 
   const scene = new Scene()
   const pmrem = new PMREMGenerator(renderer)
@@ -245,9 +254,14 @@ export async function createViewer(host: HTMLElement, opts: ViewerOptions): Prom
     wake()
   }
   const clock = new Clock()
+  const openedAt = performance.now()
   // frame timing for the stats and the automatic quality step-down
-  let frames = 0, acc = 0, fps = 0, frameMs = 0, slowWindows = 0
+  let frames = 0, acc = 0, fps = 0, frameMs = 0, slowWindows = 0, worst = 0, worstMs = 0
   controls.addEventListener('change', () => { needsRender = true; wake() })
+  // while a finger is on the model nothing heavy may happen (no resolution change mid-drag)
+  let touching = false
+  controls.addEventListener('start', () => { touching = true })
+  controls.addEventListener('end', () => { touching = false; frames = 0; acc = 0; worst = 0; slowWindows = 0 })
 
   const tick = () => {
     raf = 0
@@ -273,12 +287,16 @@ export async function createViewer(host: HTMLElement, opts: ViewerOptions): Prom
       needsRender = false
       frames++
       acc += dt
+      worst = Math.max(worst, dt)
       if (acc >= 1) {
         fps = frames / acc
         frameMs = (acc / frames) * 1000
-        frames = 0; acc = 0
-        // mid-range phones: lower the resolution a step if we can't hold ~40 fps for two seconds
-        if (playing && fps < 40 && pixelRatio > 1) {
+        worstMs = worst * 1000
+        frames = 0; acc = 0; worst = 0
+        // mid-range phones: lower the resolution a step if we can't hold ~40 fps for two seconds,
+        // only while just watching (never during a drag or a camera move)
+        // and only in the first seconds after opening: later a resolution change would be a visible hitch
+        if (playing && !touching && !tween && fps < 40 && pixelRatio > 1 && performance.now() - openedAt < 6000) {
           if (++slowWindows >= 2) {
             pixelRatio = Math.max(1, pixelRatio - 0.5)
             renderer.setPixelRatio(pixelRatio)
@@ -288,8 +306,10 @@ export async function createViewer(host: HTMLElement, opts: ViewerOptions): Prom
         } else slowWindows = 0
       }
     }
-    // keep the loop alive only while something moves; a paused guide costs nothing
-    if (active || tween) raf = requestAnimationFrame(tick)
+    // keep the loop alive only while something moves; a paused guide costs nothing.
+    // `controls.update()` above fires 'change', whose handler may already have booked the next frame:
+    // book it only once, or every drag frame doubles the number of frames in flight.
+    if ((active || tween) && !raf) raf = requestAnimationFrame(tick)
   }
   const wake = () => {
     if (!raf && !disposed && !document.hidden) { clock.getDelta(); raf = requestAnimationFrame(tick) }
@@ -315,7 +335,7 @@ export async function createViewer(host: HTMLElement, opts: ViewerOptions): Prom
     setMuscles(on) { if (muscle) { muscle.uMuscle.value = on ? 1 : 0; needsRender = true; wake() } },
     stats() {
       const i = renderer.info
-      return { fps: Math.round(fps), frameMs: Math.round(frameMs * 10) / 10, pixelRatio, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length ?? 0, triangles: i.render.triangles }
+      return { fps: Math.round(fps), frameMs: Math.round(frameMs * 10) / 10, worstMs: Math.round(worstMs), pixelRatio, gpu, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length ?? 0, triangles: i.render.triangles }
     },
     dispose() {
       if (disposed) return

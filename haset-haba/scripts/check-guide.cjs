@@ -149,6 +149,19 @@ server.listen(0, async () => {
   ok('one-finger drag rotates the model', !before3.equals(await shot()))
   await page.getByRole('button', { name: 'הפעלה' }).click()
 
+  // rotating while the animation plays must not cost more per frame than just playing
+  // (regression: each drag frame used to book an extra frame, so frames in flight doubled every frame)
+  const frameLog = () => page.evaluate(() => { window.__fl = []; const l = (t) => { if (window.__fl) { window.__fl.push(t); requestAnimationFrame(l) } }; requestAnimationFrame(l) })
+  const worst = () => page.evaluate(() => { const f = window.__fl; window.__fl = null; return Math.max(...f.slice(1).map((x, i) => x - f[i])) })
+  await frameLog(); await page.waitForTimeout(1500); const wPlay = await worst()
+  await frameLog()
+  await touch('touchStart', box.x + box.width * 0.3, box.y + box.height / 2)
+  for (let i = 1; i <= 20; i++) { await touch('touchMove', box.x + box.width * (0.3 + i * 0.02), box.y + box.height / 2); await page.waitForTimeout(16) }
+  await touch('touchEnd'); await page.waitForTimeout(800)
+  const wDrag = await worst()
+  report.numbers.worst_frame_ms = { playing: Math.round(wPlay), rotating_while_playing: Math.round(wDrag) }
+  ok('rotating does not stall the frames', wDrag < Math.max(250, wPlay * 3), { playing: Math.round(wPlay), rotating: Math.round(wDrag) })
+
   // frame rate (software GPU in this test machine: a floor, not a phone number)
   await page.getByRole('radio', { name: 'אלכסון' }).click()
   await page.waitForTimeout(3500)

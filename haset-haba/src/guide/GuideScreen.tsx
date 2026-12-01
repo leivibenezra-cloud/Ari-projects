@@ -38,6 +38,8 @@ export default function GuideScreen({ id, onClose }: { id: GuideId; onClose: () 
   const [phase, setPhase] = useState(g.phases[0].id)
   const [attempt, setAttempt] = useState(0)
   const phaseRef = useRef(phase)
+  // ?diag=1 in the address: live numbers on the 3D stage, for checking on a real phone
+  const diag = useMemo(() => /[?&]diag=1/.test(location.search), [])
 
   // the page under the guide must not scroll behind it
   useEffect(() => {
@@ -132,6 +134,7 @@ export default function GuideScreen({ id, onClose }: { id: GuideId; onClose: () 
           )}
           {status.kind === 'fallback' && <Fallback g={g} why={status.why} onRetry={() => { tap(); setAttempt((a) => a + 1) }} />}
           {ready && <span className="g3d-hint" aria-hidden>סיבוב באצבע</span>}
+          {ready && diag && <Diag v={viewer} />}
         </div>
 
         {status.kind !== 'fallback' && (
@@ -249,4 +252,16 @@ function Fallback({ g, why, onRetry }: { g: Guide; why: 'no-3d' | 'failed' | 'lo
       </ol>
     </div>
   )
+}
+
+function Diag({ v }: { v: { current: Viewer | null } }) {
+  const [t, setT] = useState('')
+  useEffect(() => {
+    const id = setInterval(() => {
+      const s = v.current?.stats()
+      if (s) setT(`${s.fps} fps · ${s.frameMs} ms · worst ${s.worstMs} ms · x${s.pixelRatio} · dpr ${window.devicePixelRatio} · ${s.gpu}`)
+    }, 500)
+    return () => clearInterval(id)
+  }, [v])
+  return <span className="g3d-diag" dir="ltr">{t}</span>
 }
