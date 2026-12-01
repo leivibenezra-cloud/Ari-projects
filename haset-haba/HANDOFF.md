@@ -88,6 +88,20 @@ something listed there.
   handler booked a second frame, so frames in flight doubled each drag frame. Fixed in `tick` (book once), plus:
   phones render at 1.5x max, resolution only steps down in the first 6 s and never during a drag.
   `?diag=1` in the address shows live fps / worst frame / GPU on the 3D stage (for checks on a real phone).
+- 2026-12-01: Leivi APPROVED the prototype ("works great"). Next: all plan exercises, one family per session:
+  1. bench: פין בנץ (pin press, assumed: press from rack pins ~chest height – confirm), בנץ אחיזה צרה, חזה עליון דאמבלים
+  2. cables/machines: משיכה בפולי עליון, פשיטת מרפקים פולי עליון, חתירה במכשיר, פרפר במכשיר, כתף אחורית
+  3. arms: יד קדמי מוט W, כפיפת מרפקים בישיבה עם משקולות יד
+  4. legs: דדליפט, לחיצות רגליים, תאומים
+  Waiting on the coach (no animation until answered): חתירה במכשיר (seated cable vs chest-supported machine),
+  כתף אחורית (reverse pec deck / dumbbells / face pull), תאומים (standing / seated / on leg press),
+  פשיטה בפולי (rope / bar), פין בנץ (confirm pin press).
+  Token rules agreed: first refactor build_bench_press.py into a shared library (body, equipment, arm/leg IK,
+  grip, export) + short per-exercise spec; check technique by printed angles + ONE 8-frame contact sheet per
+  exercise; run check:guide once per family; short Hebrew report; new session per family.
+  Each new guide: entry in catalog.ts (sources per line), exact aliases in match.ts (+ check-guide-names cases),
+  GLB via gltfpack, 3 stills, measured `checked` lines. Deliver a Vercel share link (get_access_to_vercel_url on
+  the deployment URL) for Leivi to test.
 
 ## Design (approved by Leivi)
 Dark only: black #0b0b0a, warm white #f3efe6, one accent cobalt #2b4bff (only for "now"/"do").
