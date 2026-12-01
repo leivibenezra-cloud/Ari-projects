@@ -70,26 +70,31 @@ something listed there.
   script. Credits: `photos/CREDITS.md`. Unsplash blocks automated downloads; Pexels works.
 
 ## Exercise guides in 3D ("איך מבצעים?", added 2026-12-01, PROTOTYPE awaiting Leivi's approval)
-- Only the flat barbell bench press has a guide. Button "איך מבצעים?" in the open exercise card, shown only when
-  the name is an exact known name (`src/guide/match.ts`; variations like פין בנץ / אחיזה צרה / דאמבלים get nothing).
-  **Do not extend to other exercises until Leivi approves the prototype** (stage 8 of his brief).
+- Guides: בנץ פרס, בנץ אחיזה צרה (added 2026-12-01, family 1), חזה עליון דאמבלים (added 2026-12-01, family 1).
+  Button "איך מבצעים?" in the open exercise card, shown only when the name is an exact known name of that exercise
+  (`src/guide/match.ts`; anything else, e.g. פין בנץ / smith / machine, gets nothing).
 - Code: `src/guide/` – `match.ts` (tiny, ships with Workout), `catalog.ts` (content, sources per line, asset licence,
   measured technique), `GuideScreen.tsx` + `guide.css` (React.lazy chunk), `viewer.ts` (plain three.js 0.187,
   dynamic import; disposes everything incl. the GL context), `assets/bench-press.glb` (202 KB, meshopt) + 3 stills
   for phones without WebGL.
-- The .glb is built by `guide-src/build_bench_press.py` (bpy + MakeHuman/MPFB2 CC0 data files, our own motion);
-  see `guide-src/README.md`. No mocap, no paid assets. Content sources: NSCA, ACE, Green & Comfort 2007,
+- The .glb files are built by `guide-src/` (shared library `gymlib/` + one short spec per exercise; bpy +
+  MakeHuman/MPFB2 CC0 data files, our own motion); see `guide-src/README.md`. No mocap, no paid assets. Content sources: NSCA, ACE, Green & Comfort 2007,
   Frontiers 2024, Biology of Sport 2021 (most source sites are blocked from this environment: facts came via search
   excerpts; noted in catalog).
-- Checks: `npm run check:guide-names`, `npm run build && npm run check:guide` (22 browser checks: sizes, throttled
-  load, controls, speed, touch rotation, 15 open/close memory, offline, failed download, no-WebGL).
+- Checks: `npm run check:guide-names` (32 cases), `npm run build && npm run check:guide` (30 browser checks: sizes,
+  throttled load, controls, speed, touch rotation, 15 open/close memory, offline, failed download, no-WebGL, and the
+  other guides opened from their exercise in the sample plan).
 - Exercises in the sample plan: 14 distinct. Unclear ones to ask the coach: חתירה במכשיר, כתף אחורית, תאומים.
 - 2026-12-01 fix: rotating froze on Leivi's phone. Cause: `controls.update()` inside the frame fires 'change', whose
   handler booked a second frame, so frames in flight doubled each drag frame. Fixed in `tick` (book once), plus:
   phones render at 1.5x max, resolution only steps down in the first 6 s and never during a drag.
   `?diag=1` in the address shows live fps / worst frame / GPU on the 3D stage (for checks on a real phone).
 - 2026-12-01: Leivi APPROVED the prototype ("works great"). Next: all plan exercises, one family per session:
-  1. bench: פין בנץ (pin press, assumed: press from rack pins ~chest height – confirm), בנץ אחיזה צרה, חזה עליון דאמבלים
+  1. bench: DONE 2026-12-01 בנץ אחיזה צרה (grip = shoulder width as the plan says, touch at the bottom of the
+     breastbone, upper arm ~37 deg), חזה עליון דאמבלים (bench 30 deg, 35 kg dumbbells). Library refactor done
+     (bench press rebuilt from it, numbers within 1 mm / 0.1 deg). פין בנץ NOT built: Leivi must confirm what it is
+     first (assumed pin press from rack pins at about chest height; "עבודה על כוח מתפרץ" = explosive press).
+     Open for the coach: incline angle (built 30 deg; 45 also common).
   2. cables/machines: משיכה בפולי עליון, פשיטת מרפקים פולי עליון, חתירה במכשיר, פרפר במכשיר, כתף אחורית
   3. arms: יד קדמי מוט W, כפיפת מרפקים בישיבה עם משקולות יד
   4. legs: דדליפט, לחיצות רגליים, תאומים

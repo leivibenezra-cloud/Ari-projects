@@ -7,9 +7,19 @@ import benchModel from './assets/bench-press.glb?url'
 import benchStill1 from './assets/bench-press-1.webp'
 import benchStill2 from './assets/bench-press-2.webp'
 import benchStill3 from './assets/bench-press-3.webp'
+import closeModel from './assets/close-grip-bench.glb?url'
+import closeStill1 from './assets/close-grip-bench-1.webp'
+import closeStill2 from './assets/close-grip-bench-2.webp'
+import closeStill3 from './assets/close-grip-bench-3.webp'
+import inclineModel from './assets/incline-db-press.glb?url'
+import inclineStill1 from './assets/incline-db-press-1.webp'
+import inclineStill2 from './assets/incline-db-press-2.webp'
+import inclineStill3 from './assets/incline-db-press-3.webp'
 
 export type Line = { he: string; src: SourceId[] }
 export type SourceId = 'nsca-module' | 'nsca-proficiency' | 'ace-chest-press' | 'green-comfort-2007' | 'frontiers-2024' | 'biolsport-2021' | 'bounce' | 'muscles' | 'app'
+  | 'plan' | 'nasm-cgbp' | 'mands-cgbp' | 'barbend-cgbp' | 'strengthlevel-cgbp' | 'barnett-1995' | 'lehman-2005'
+  | 'ace-incline' | 'exrx-incline-db' | 'ijerph-2020' | 'hdemg-2022' | 'saeterbakken-2011'
 
 export type Source = { id: SourceId; title: string; publisher: string; url?: string; supports: string; note?: string }
 
@@ -37,7 +47,7 @@ export type Guide = {
     stills: { src: string; phase: string }[]
     credit: string
     licence: string
-    /** measured on the built animation (guide-src/build_bench_press.py), checked against the sources */
+    /** measured on the built animation (guide-src/<exercise>.py and its report), checked against the sources */
     checked: string[]
   }
   confidence: 'high'
@@ -90,7 +100,77 @@ const SOURCES: Record<SourceId, Source> = {
     id: 'app', publisher: 'הסט הבא', title: 'כלל הבטיחות של האפליקציה',
     supports: 'כאב חד: עוצרים. האפליקציה לא נותנת המלצות רפואיות',
   },
+  plan: {
+    id: 'plan', publisher: 'תוכנית האימון של אבי', title: 'שם התרגיל בתוכנית של המאמן',
+    supports: 'בנץ אחיזה צרה ״רוחב הכתפיים״; חזה עליון עם דאמבלים',
+  },
+  'nasm-cgbp': {
+    id: 'nasm-cgbp', publisher: 'NASM', title: 'Exercise Library: Close Grip Bench Press',
+    url: 'https://www.nasm.org/resource-center/exercise-library/close-grip-bench-press',
+    supports: 'אחיזה צרה מהבנץ הרגיל; מדגיש את היד האחורית ופחות את החזה',
+    note: 'NASM כותבים ״צר מרוחב הכתפיים״; המאמן כתב ״רוחב הכתפיים״, והאנימציה הולכת לפי המאמן',
+  },
+  'mands-cgbp': {
+    id: 'mands-cgbp', publisher: 'Muscle & Strength', title: 'Close Grip Bench Press',
+    url: 'https://www.muscleandstrength.com/exercises/close-grip-bench-press.html',
+    supports: 'ידיים ברוחב הכתפיים', note: 'מקור מקצועי משני',
+  },
+  'barbend-cgbp': {
+    id: 'barbend-cgbp', publisher: 'BarBend', title: 'Close-grip bench press mistakes',
+    url: 'https://barbend.com/close-grip-bench-press-mistakes/',
+    supports: 'ידיים שנוגעות זו בזו (פחות מכ־15 ס״מ) זו אחיזה צרה מדי; מרפקים צמודים לגמרי לצלעות זו טעות; משקל כבד מדי מעביר את העבודה לחזה',
+    note: 'מקור מקצועי משני, מצטט מאמן מוסמך NSCA',
+  },
+  'strengthlevel-cgbp': {
+    id: 'strengthlevel-cgbp', publisher: 'Strength Level', title: 'Close Grip Bench Press',
+    url: 'https://strengthlevel.com/exercises/close-grip-bench-press',
+    supports: 'מורידים אל החלק התחתון של החזה, בלי לפתוח את המרפקים לצדדים', note: 'מקור מקצועי משני',
+  },
+  'barnett-1995': {
+    id: 'barnett-1995', publisher: 'Journal of Strength and Conditioning Research, 1995', title: 'Barnett, Kippers & Turner – Effects of variations of the bench press exercise on the EMG activity of five shoulder muscles',
+    url: 'https://www.bisp-surf.de/Record/PU199603106332',
+    supports: 'אחיזה צרה: יותר פעילות בראש הארוך של היד האחורית. שיפוע: הראש העליון של החזה לא פעל יותר מאשר בספסל שטוח',
+    note: 'נקרא דרך תקציר וסקירות, לא בטקסט המלא',
+  },
+  'lehman-2005': {
+    id: 'lehman-2005', publisher: 'Journal of Strength and Conditioning Research, 2005', title: 'Lehman – The influence of grip width and forearm pronation/supination on upper-body myoelectric activity during the flat bench press',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/16095407/',
+    supports: 'אחיזה צרה יותר: יותר יד אחורית ופחות חלק החזה האמצעי־תחתון', note: 'החזקה סטטית, 12 גברים',
+  },
+  'ace-incline': {
+    id: 'ace-incline', publisher: 'American Council on Exercise', title: 'Exercise Library: Incline Chest Press',
+    url: 'https://www.acefitness.org/resources/everyone/exercise-library/25/incline-chest-press/',
+    supports: 'אחיזה סגורה בכפות כלפי הרגליים; ראש, כתפיים, ישבן וכפות רגליים במגע כל הזמן; שכמות אחורה ולמטה; בלי קשת בגב התחתון; דוחפים את שתי המשקולות יחד עד מרפקים ישרים, בגובה העיניים או מעט מעליהן; יורדים אל החזה העליון ומעט לצדדים',
+    note: 'נקרא דרך תקצירי חיפוש. ״בגובה העיניים״ כפי שהמתאמן רואה: ידיים אנכיות מעל הכתפיים',
+  },
+  'exrx-incline-db': {
+    id: 'exrx-incline-db', publisher: 'ExRx.net', title: 'Dumbbell Incline Bench Press',
+    url: 'https://exrx.net/WeightExercises/PectoralClavicular/DBInclineBenchPress',
+    supports: 'מורידים לצדי החזה העליון עד מתיחה קלה בחזה או בכתף',
+  },
+  'ijerph-2020': {
+    id: 'ijerph-2020', publisher: 'Int. J. Environmental Research and Public Health, 2020', title: 'Effect of five bench inclinations on the EMG activity of the pectoralis major, anterior deltoid, and triceps brachii during the bench press',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/',
+    supports: 'ספסל שטוח: יותר חזה אמצעי ותחתון. ככל שהשיפוע עולה הכתף הקדמית עובדת יותר, והכי הרבה ב־60°',
+  },
+  'hdemg-2022': {
+    id: 'hdemg-2022', publisher: 'PubMed, 2022', title: 'Non-uniform excitation of the pectoralis major muscle during flat and inclined bench press exercises',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/34644424/',
+    supports: 'בשיפוע של 45° הפעילות מתרכזת בראש העליון של החזה; בספסל שטוח באמצעי־תחתון',
+  },
+  'saeterbakken-2011': {
+    id: 'saeterbakken-2011', publisher: 'Journal of Sports Sciences, 2011', title: 'Saeterbakken, van den Tillaar & Fimland – Muscle activity and 1-RM strength of three chest-press exercises with different stability requirements',
+    url: 'https://read.qxmd.com/read/21225489/a-comparison-of-muscle-activity-and-1-rm-strength-of-three-chest-press-exercises-with-different-stability-requirements',
+    supports: 'דאמבלים לעומת מוט: אותה פעילות בחזה ובכתף הקדמית, פחות יד אחורית, ומרימים כ־17% פחות משקל',
+    note: 'בספסל שטוח; נקרא דרך תקציר',
+  },
 }
+
+const SAFETY: Line[] = [
+  { he: 'כאב חד בכתף, במרפק או בחזה: עוצרים מיד. לא ממשיכים דרך כאב.', src: ['app'] },
+  { he: 'כאב שלא עובר: בודקים עם רופא או פיזיותרפיסט, לפני שחוזרים לתרגיל.', src: ['app'] },
+]
+const pick = (ids: SourceId[]) => ids.map((k) => SOURCES[k])
 
 export const GUIDES: Record<GuideId, Guide> = {
   'barbell-bench-press': {
@@ -124,11 +204,7 @@ export const GUIDES: Record<GuideId, Guide> = {
       { he: 'מרפקים פתוחים לגמרי לצדדים.', src: ['green-comfort-2007', 'frontiers-2024'] },
       { he: 'אחיזה בלי אגודל: המוט יכול להחליק.', src: ['nsca-proficiency'] },
     ],
-    safety: [
-      { he: 'כאב חד בכתף, במרפק או בחזה: עוצרים מיד. לא ממשיכים דרך כאב.', src: ['app'] },
-      { he: 'כאב שלא עובר: בודקים עם רופא או פיזיותרפיסט, לפני שחוזרים לתרגיל.', src: ['app'] },
-      { he: 'בסט כבד: עם שומר (ספוטר) או במתלה עם מוטות ביטחון.', src: ['app'] },
-    ],
+    safety: [...SAFETY, { he: 'בסט כבד: עם שומר (ספוטר) או במתלה עם מוטות ביטחון.', src: ['app'] }],
     phases: [
       { id: 'start', label: 'התחלה', from: 0, to: 0.6, cue: 'המוט מעל הכתפיים, ידיים ישרות. ראש, גב, ישבן וכפות רגליים במקום.' },
       { id: 'lower', label: 'ירידה', from: 0.6, to: 2.6, cue: 'מורידים לאט, כשתי שניות. המרפקים באלכסון, לא לצדדים.' },
@@ -159,6 +235,139 @@ export const GUIDES: Record<GuideId, Guide> = {
       ],
     },
     confidence: 'high',
-    sources: (['nsca-module', 'nsca-proficiency', 'ace-chest-press', 'green-comfort-2007', 'frontiers-2024', 'biolsport-2021', 'bounce', 'muscles', 'app'] as SourceId[]).map((k) => SOURCES[k]),
+    sources: pick(['nsca-module', 'nsca-proficiency', 'ace-chest-press', 'green-comfort-2007', 'frontiers-2024', 'biolsport-2021', 'bounce', 'muscles', 'app']),
+  },
+
+  'close-grip-bench-press': {
+    id: 'close-grip-bench-press',
+    name: 'בנץ אחיזה צרה',
+    sub: 'מוט, ספסל שטוח, ידיים ברוחב הכתפיים',
+    nameEn: 'Close-Grip Bench Press',
+    aliases: ['בנץ אחיזה צרה', 'בנץ אחיזה צרה רוחב הכתפיים', 'לחיצת חזה באחיזה צרה', 'Close Grip Bench Press'],
+    equipment: ['מוט אולימפי', 'ספסל שטוח', 'משקולות', 'מתלה או שומר'],
+    muscles: { main: ['יד אחורית (טרייספס)', 'חזה גדול'], helping: ['כתף קדמית'] },
+    movement: 'כמו בנץ פרס, אבל הידיים ברוחב הכתפיים והמרפקים קרובים יותר לגוף. יותר עבודה ליד האחורית.',
+    setup: [
+      { he: 'חמש נקודות מגע: ראש, גב עליון, ישבן על הספסל, ושתי כפות רגליים שטוחות על הרצפה.', src: ['nsca-module'] },
+      { he: 'אחיזה סגורה, האגודל סביב המוט, הידיים ברוחב הכתפיים.', src: ['plan', 'mands-cgbp', 'nsca-proficiency'] },
+      { he: 'לא צר יותר: ידיים שכמעט נוגעות זו בזו מעמיסות על פרקי הידיים.', src: ['barbend-cgbp'] },
+      { he: 'מתחילים כשהמוט מעל הכתפיים והידיים ישרות.', src: ['nsca-module'] },
+    ],
+    execution: [
+      { he: 'מורידים לאט ובשליטה עד נגיעה קלה בחלק התחתון של החזה, מעט מתחת לקו הפטמות.', src: ['strengthlevel-cgbp'] },
+      { he: 'המרפקים יורדים קרוב יותר לגוף מאשר בבנץ הרגיל, אבל לא צמודים לצלעות.', src: ['strengthlevel-cgbp', 'barbend-cgbp'] },
+      { he: 'האמות כמעט אנכיות, פרקי הידיים ישרים מעל המרפקים.', src: ['strengthlevel-cgbp'] },
+      { he: 'דוחפים למעלה עד שהידיים ישרות, והמוט חוזר אל מעל הכתפיים. הישבן נשאר על הספסל.', src: ['nsca-module'] },
+    ],
+    breathing: [
+      { he: 'שואפים לפני הירידה או בזמנה.', src: ['biolsport-2021'] },
+      { he: 'שומרים על בטן יציבה בתחתית ובתחילת הדחיפה, ונושפים אחרי החלק הקשה.', src: ['biolsport-2021'] },
+    ],
+    mistakes: [
+      { he: 'אחיזה צרה מדי, ידיים כמעט נוגעות.', src: ['barbend-cgbp'] },
+      { he: 'מרפקים נפתחים לצדדים בירידה.', src: ['strengthlevel-cgbp'] },
+      { he: 'מרפקים צמודים לגמרי לגוף.', src: ['barbend-cgbp'] },
+      { he: 'הקפצת המוט מהחזה.', src: ['bounce'] },
+      { he: 'משקל כבד מדי: החזה לוקח את העבודה במקום היד האחורית.', src: ['barbend-cgbp'] },
+    ],
+    safety: [...SAFETY, { he: 'בסט כבד: עם שומר (ספוטר) או במתלה עם מוטות ביטחון.', src: ['app'] }],
+    phases: [
+      { id: 'start', label: 'התחלה', from: 0, to: 0.6, cue: 'המוט מעל הכתפיים, ידיים ישרות ברוחב הכתפיים.' },
+      { id: 'lower', label: 'ירידה', from: 0.6, to: 2.6, cue: 'מורידים לאט, כשתי שניות. המרפקים קרובים לגוף, לא לצדדים.' },
+      { id: 'touch', label: 'נגיעה', from: 2.6, to: 2.95, cue: 'נגיעה קלה בחלק התחתון של החזה. בלי להקפיץ.' },
+      { id: 'press', label: 'דחיפה', from: 2.95, to: 3.95, cue: 'דוחפים למעלה ומעט לכיוון הכתפיים. הישבן נשאר על הספסל.' },
+      { id: 'finish', label: 'סיום', from: 3.95, to: 4.6, cue: 'ידיים ישרות, המוט שוב מעל הכתפיים. מכאן חזרה נוספת.' },
+    ],
+    model: {
+      url: closeModel,
+      duration: 4.6,
+      views: {
+        side: { pos: [2.75, 0.95, 0.15], target: [0, 0.66, 0.12] },
+        front: { pos: [0, 1.9, 2.0], target: [0, 0.7, 0.05] },
+        angle: { pos: [1.95, 1.45, 1.75], target: [0, 0.66, 0.1] },
+      },
+      stills: [
+        { src: closeStill1, phase: 'start' },
+        { src: closeStill2, phase: 'touch' },
+        { src: closeStill3, phase: 'press' },
+      ],
+      credit: 'הדמות: MakeHuman / MPFB2 (רישיון CC0). התנועה, הציוד והאנימציה נבנו במיוחד עבור הסט הבא, בלי לכידת תנועה ובלי נכסים בתשלום.',
+      licence: 'CC0 1.0 (הדמות); קוד הבנייה ב־guide-src',
+      checked: [
+        'אחיזה: 44 ס״מ, כרוחב מפרקי הכתפיים (44 ס״מ)',
+        'בתחתית: הזרוע בזווית של כ־37° מהגוף (בבנץ הרגיל כ־53°), המרפק כ־10 ס״מ מתחת לגובה הספסל',
+        'נגיעה: כ־8 ס״מ מתחת לקו הפטמות. האמה כ־10° מהאנך במבט מהצד, כמעט אנכית במבט מלפנים',
+        'קצב: 2 שניות ירידה, עצירה קצרה, שנייה דחיפה',
+      ],
+    },
+    confidence: 'high',
+    sources: pick(['plan', 'nsca-module', 'nsca-proficiency', 'nasm-cgbp', 'mands-cgbp', 'barbend-cgbp', 'strengthlevel-cgbp', 'barnett-1995', 'lehman-2005', 'biolsport-2021', 'bounce', 'app']),
+  },
+
+  'incline-dumbbell-press': {
+    id: 'incline-dumbbell-press',
+    name: 'חזה עליון עם דאמבלים',
+    sub: 'ספסל בשיפוע של כ־30°',
+    nameEn: 'Incline Dumbbell Press',
+    aliases: ['חזה עליון דאמבלים', 'לחיצת חזה בשיפוע עם דאמבלים', 'Incline Dumbbell Press'],
+    equipment: ['שני דאמבלים', 'ספסל מתכוונן'],
+    muscles: { main: ['חזה עליון (הראש העליון של החזה הגדול)'], helping: ['שאר החזה', 'כתף קדמית', 'יד אחורית (טרייספס)'] },
+    movement: 'יושבים על ספסל בשיפוע, מורידים שני דאמבלים לצדי החזה העליון ודוחפים אותם יחד למעלה.',
+    setup: [
+      { he: 'ספסל בשיפוע של כ־30°. בין 30° ל־45° העבודה עוברת לחזה העליון; שיפוע תלול יותר הופך את התרגיל לתרגיל כתפיים.', src: ['ijerph-2020', 'hdemg-2022'] },
+      { he: 'ראש, גב עליון וישבן על הספסל, שתי כפות הרגליים שטוחות על הרצפה. שכמות אחורה ולמטה, בלי קשת בגב התחתון.', src: ['ace-incline'] },
+      { he: 'אחיזה סגורה בכל דאמבל, כפות הידיים כלפי הרגליים.', src: ['ace-incline'] },
+      { he: 'מתחילים כשהדאמבלים למעלה, ידיים ישרות מעל הכתפיים.', src: ['ace-incline'] },
+    ],
+    execution: [
+      { he: 'מורידים את שני הדאמבלים יחד, לאט ובשליטה, לצדי החזה העליון ומעט החוצה, עד מתיחה קלה.', src: ['ace-incline', 'exrx-incline-db'] },
+      { he: 'האמות כמעט אנכיות, המרפקים מתחת לדאמבלים ולא נפתחים לגמרי לצדדים.', src: ['exrx-incline-db', 'frontiers-2024'] },
+      { he: 'דוחפים את שניהם יחד למעלה עד שהידיים ישרות. למעלה הדאמבלים קרובים זה לזה, בלי להתנגש.', src: ['ace-incline'] },
+      { he: 'הראש, הגב והישבן נשארים על הספסל לאורך כל החזרה.', src: ['ace-incline'] },
+    ],
+    breathing: [
+      { he: 'שואפים בירידה, נושפים בדחיפה.', src: ['ace-incline'] },
+    ],
+    mistakes: [
+      { he: 'ספסל תלול מדי: התרגיל הופך ללחיצת כתפיים.', src: ['ijerph-2020'] },
+      { he: 'קשת בגב התחתון או הרמת הישבן מהספסל.', src: ['ace-incline'] },
+      { he: 'מרפקים פתוחים לגמרי לצדדים.', src: ['frontiers-2024'] },
+      { he: 'הורדה מהירה ונפילה בתחתית.', src: ['exrx-incline-db'] },
+    ],
+    safety: [
+      ...SAFETY,
+      { he: 'בסוף הסט: מורידים את הדאמבלים בשליטה אל הירכיים, לא זורקים אותם לצדדים.', src: ['app'] },
+    ],
+    phases: [
+      { id: 'start', label: 'התחלה', from: 0, to: 0.6, cue: 'דאמבלים למעלה מעל הכתפיים, ידיים ישרות. ראש, גב, ישבן וכפות רגליים במקום.' },
+      { id: 'lower', label: 'ירידה', from: 0.6, to: 2.6, cue: 'מורידים יחד, כשתי שניות, לצדי החזה העליון ומעט החוצה.' },
+      { id: 'touch', label: 'תחתית', from: 2.6, to: 2.95, cue: 'הדאמבלים בגובה החזה העליון, מתיחה קלה. בלי ליפול.' },
+      { id: 'press', label: 'דחיפה', from: 2.95, to: 3.95, cue: 'דוחפים את שניהם יחד למעלה, קרוב זה לזה.' },
+      { id: 'finish', label: 'סיום', from: 3.95, to: 4.6, cue: 'ידיים ישרות מעל הכתפיים. מכאן חזרה נוספת.' },
+    ],
+    model: {
+      url: inclineModel,
+      duration: 4.6,
+      views: {
+        side: { pos: [2.9, 1.1, 0.0], target: [0, 0.8, 0.0] },
+        front: { pos: [0, 2.05, 2.45], target: [0, 1.0, -0.15] },
+        angle: { pos: [2.05, 1.7, 1.6], target: [0, 0.85, -0.1] },
+      },
+      stills: [
+        { src: inclineStill1, phase: 'start' },
+        { src: inclineStill2, phase: 'touch' },
+        { src: inclineStill3, phase: 'press' },
+      ],
+      credit: 'הדמות: MakeHuman / MPFB2 (רישיון CC0). התנועה, הציוד והאנימציה נבנו במיוחד עבור הסט הבא, בלי לכידת תנועה ובלי נכסים בתשלום.',
+      licence: 'CC0 1.0 (הדמות); קוד הבנייה ב־guide-src',
+      checked: [
+        'ספסל בשיפוע של 30°',
+        'למעלה: הידיים כ־3° מהאנך מעל הכתפיים, המרפקים כמעט ישרים (כ־164°), כ־5 ס״מ בין הדאמבלים',
+        'בתחתית: הידיות בגובה החזה העליון, כ־72 ס״מ ביניהן; הזרוע כ־51° מהגוף; האמה כמעט אנכית (פחות מ־8°)',
+        'קצב: 2 שניות ירידה, עצירה קצרה, שנייה דחיפה',
+      ],
+    },
+    confidence: 'high',
+    sources: pick(['plan', 'ace-incline', 'exrx-incline-db', 'ijerph-2020', 'hdemg-2022', 'barnett-1995', 'saeterbakken-2011', 'frontiers-2024', 'app']),
   },
 }

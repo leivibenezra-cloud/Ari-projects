@@ -47,11 +47,14 @@ const vt = (page) => page.evaluate(() => {
 process.on('unhandledRejection', (e) => { console.log(JSON.stringify(report, null, 1)); console.error(e); process.exit(2) })
 server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}/`
-  const glb = fs.readdirSync(path.join(DIST, 'assets')).find((f) => f.endsWith('.glb'))
+  const glbs = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => f.endsWith('.glb'))
+  const glb = glbs.find((f) => f.startsWith('bench-press'))
   const viewerJs = fs.readdirSync(path.join(DIST, 'assets')).find((f) => /^viewer-.*\.js$/.test(f))
   const gz = (f) => require('zlib').gzipSync(fs.readFileSync(path.join(DIST, 'assets', f)), { level: 9 }).length
   report.numbers.model_bytes = fs.statSync(path.join(DIST, 'assets', glb)).size
   report.numbers.model_gzip_bytes = gz(glb)
+  report.numbers.all_models_bytes = Object.fromEntries(glbs.map((f) => [f, fs.statSync(path.join(DIST, 'assets', f)).size]))
+  ok('every model under 300 KB', glbs.length >= 3 && glbs.every((f) => fs.statSync(path.join(DIST, 'assets', f)).size < 300 * 1024), report.numbers.all_models_bytes)
   report.numbers.engine_js_bytes = fs.statSync(path.join(DIST, 'assets', viewerJs)).size
   report.numbers.engine_js_gzip_bytes = gz(viewerJs)
 
@@ -76,8 +79,8 @@ server.listen(0, async () => {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   const t0 = Date.now()
   await guideButton(page).click()
-  await page.waitForSelector('.g3d-load', { timeout: 5000 }).catch(() => {})
-  const sawProgress = await page.$('.g3d-load') != null
+  // record the bar when it appears (looking again afterwards raced the end of the download)
+  const sawProgress = await page.waitForSelector('.g3d-load', { timeout: 5000 }).then(() => true, () => false)
   await page.waitForFunction(() => !!window.__guideViewer, null, { timeout: 90000 })
   report.numbers.first_open_ms_throttled = Date.now() - t0
   ok('loading indicator shown while downloading', sawProgress)
@@ -240,6 +243,29 @@ server.listen(0, async () => {
   await p4.waitForTimeout(600)
   await p4.screenshot({ path: path.join(__dirname, '..', 'guide-src', 'check-no3d.png') })
   await b2.close()
+
+  // ---- the other guides: found from their exercise in the plan, model loads, phases follow the clip
+  const ctx3 = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, locale: 'he-IL' })
+  const p5 = await ctx3.newPage()
+  p5.on('pageerror', (e) => errors.push(String(e)))
+  p5.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  await openWorkout(p5, base)
+  for (const [day, exName, title] of [['חמישי', 'בנץ אחיזה צרה רוחב הכתפיים', 'בנץ אחיזה צרה'], ['שני', 'חזה עליון דאמבלים', 'חזה עליון עם דאמבלים']]) {
+    await p5.getByRole('tab', { name: new RegExp(day) }).click()
+    await p5.getByRole('button', { name: new RegExp(`^תרגיל \\d+: ${exName}`) }).click()
+    await p5.waitForSelector('.ex-now', { timeout: 5000 })
+    const btn = guideButton(p5)
+    ok(`button shown on ${exName}`, await btn.isVisible())
+    await openGuide(p5)
+    const name = await p5.locator('.guide').getAttribute('aria-label')
+    ok(`${exName}: its own guide and model load`, name === `איך מבצעים: ${title}` && await p5.evaluate(() => !!window.__guideViewer), { name })
+    await p5.getByRole('button', { name: 'עצירה' }).click()
+    await p5.getByRole('button', { name: 'דחיפה' }).click()
+    const t = await vt(p5)
+    ok(`${exName}: tapping a phase moves the clip`, t > 2.9 && t < 3.97, { t })
+    await closeGuide(p5)
+  }
+  await ctx3.close()
 
   ok('no errors in the console', errors.length === 0, errors.slice(0, 5))
   await browser.close()

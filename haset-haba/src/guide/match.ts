@@ -2,10 +2,10 @@
    Tiny on purpose: it ships with the workout screen; the guide content and the 3D engine load only on tap.
 
    Rule: a guide is shown only when the name is a known name of exactly that exercise. A name that only
-   looks close (another bar, a machine, an incline, a narrow grip, pins...) never gets this animation:
+   looks close (another bar, a machine, another angle, pins...) never gets an animation:
    it is either another exercise or needs a person to check it. */
 
-export type GuideId = 'barbell-bench-press'
+export type GuideId = 'barbell-bench-press' | 'close-grip-bench-press' | 'incline-dumbbell-press'
 export type Match = { id: GuideId; confidence: 'high' } | { id: GuideId; confidence: 'review'; why: string }
 
 export const normName = (s: string) =>
@@ -23,6 +23,23 @@ const BENCH = new Set([
   'flat barbell bench press', 'barbell bench',
 ].map(normName))
 
+/** Every known name for the close-grip barbell bench press (flat bench), normalised. */
+const CLOSE = new Set([
+  'בנץ אחיזה צרה', 'בנץ אחיזה צרה רוחב הכתפיים', 'בנץ אחיזה צרה ברוחב הכתפיים', 'בנץ פרס אחיזה צרה',
+  'בנץ פרס באחיזה צרה', 'בנץ באחיזה צרה', 'בנץ צר', 'לחיצת חזה אחיזה צרה', 'לחיצת חזה באחיזה צרה',
+  'לחיצת חזה במוט אחיזה צרה', 'לחיצת חזה במוט באחיזה צרה',
+  'close grip bench press', 'close grip bench', 'close grip barbell bench press', 'cgbp', 'narrow grip bench press',
+].map(normName))
+
+/** Every known name for the incline dumbbell press, normalised. */
+const INCLINE_DB = new Set([
+  'חזה עליון דאמבלים', 'חזה עליון דמבלים', 'חזה עליון עם דאמבלים', 'חזה עליון בדאמבלים', 'חזה עליון משקולות יד',
+  'חזה עליון עם משקולות יד', 'לחיצת חזה בשיפוע עם דאמבלים', 'לחיצת חזה בשיפוע דאמבלים', 'לחיצת חזה עליון דאמבלים',
+  'לחיצת חזה עליון עם דאמבלים', 'לחיצת דאמבלים בשיפוע', 'לחיצת חזה בשיפוע חיובי עם דאמבלים',
+  'incline dumbbell press', 'incline dumbbell bench press', 'incline db press', 'db incline press', 'dumbbell incline press',
+  'incline dumbbell chest press',
+].map(normName))
+
 /** Words that make it a different exercise (or a variation we have not built). */
 const OTHER = /(דאמבל|דמבל|משקולות יד|משקולת|מכונה|מכשיר|סמית|שיפוע|עליון|תחתון|צרה|צר|פין|פינים|רצפה|עצירה|כבל|פולי|dumbbell|\bdb\b|machine|smith|incline|decline|close|narrow|pin|floor|spoto|pause|cable|board)/
 
@@ -32,6 +49,8 @@ const MAYBE = /(בנץ|לחיצת חזה|bench|chest press)/
 export function guideFor(name: string): Match | null {
   const n = normName(name)
   if (BENCH.has(n)) return { id: 'barbell-bench-press', confidence: 'high' }
+  if (CLOSE.has(n)) return { id: 'close-grip-bench-press', confidence: 'high' }
+  if (INCLINE_DB.has(n)) return { id: 'incline-dumbbell-press', confidence: 'high' }
   if (OTHER.test(n)) return null
   if (MAYBE.test(n)) return { id: 'barbell-bench-press', confidence: 'review', why: 'השם לא אומר בבירור איזה ציוד ואיזה ספסל' }
   return null
