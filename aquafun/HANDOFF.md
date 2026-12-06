@@ -16,6 +16,13 @@ Final approved video: `output/aquafun_final_sin_voz.mp4` (26 s).
 - Text style chosen by the owner: **style 4** (script line in Pacifico white with pink outline +
   big word in Baloo 2 ExtraBold with light-blue gradient and white outline). See `scenes/estilos_texto.jpg`.
 
+## v2 (2026-12-06, mother's requests)
+Final now: `output/aquafun_final_v2.mp4` (same 26 s, no voice).
+- Scene 14.4 s caption: "¡Vení con tu familia y amigas / a pasar un día / ¡INOLVIDABLE!".
+- Valeria's WhatsApp number big: on the info card (135 px) and on the finale under "¡Las ESPERAMOS!" (150 px, green pill + number).
+- `scripts/edit.py`, `timeline.json`, `mix.py` updated (extra pops). Needs `pip install scipy`.
+- The skill's `examples/aquafun/brief.json` still describes v1.
+
 ## Modesty rules (must keep in any change)
 Only women and girls, no men. Long loose sleeves, high necklines, loose skirts to mid-calf over leggings.
 Girls with uncovered hair (braids/ponytails); mothers with snood/tichel (Jewish style, NOT hijab).
