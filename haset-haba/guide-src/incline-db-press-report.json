@@ -1,0 +1,57 @@
+{
+ "top": {
+  "handle_l": [
+   0.205,
+   0.443,
+   1.437
+  ],
+  "upper_arm_to_torso_deg": 114.3,
+  "forearm_from_vertical_front_deg": 0.8,
+  "forearm_from_vertical_side_deg": 10.5,
+  "elbow_extension_deg": 163.8,
+  "elbow_below_back_pad_m": -0.341
+ },
+ "bottom": {
+  "handle_l": [
+   0.36,
+   0.314,
+   0.899
+  ],
+  "upper_arm_to_torso_deg": 50.7,
+  "forearm_from_vertical_front_deg": 0.3,
+  "forearm_from_vertical_side_deg": 7.6,
+  "elbow_extension_deg": 36.6,
+  "elbow_below_back_pad_m": 0.106
+ },
+ "bench_angle_deg": 30.0,
+ "duration_s": 4.6,
+ "phases_s": {
+  "start": [
+   0.0,
+   0.6
+  ],
+  "lower": [
+   0.6,
+   2.6
+  ],
+  "touch": [
+   2.6,
+   2.95
+  ],
+  "press": [
+   2.95,
+   3.95
+  ],
+  "finish": [
+   3.95,
+   4.6
+  ]
+ },
+ "shoulder_joint_width_m": 0.437,
+ "gap_between_dumbbells_top_m": 0.047,
+ "handles_toward_head_from_shoulder_joints_top_m": 0.0,
+ "arm_from_vertical_top_deg": 2.6,
+ "head_gap_to_body_bottom_m": 0.012,
+ "handle_above_upper_chest_bottom_m": 0.002,
+ "dumbbell_travel_vertical_m": 0.538
+}

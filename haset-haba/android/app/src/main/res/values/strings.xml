@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">הסט הבא</string>
+    <string name="title_activity_main">הסט הבא</string>
+    <string name="package_name">app.hasethaba.gym</string>
+    <string name="custom_url_scheme">app.hasethaba.gym</string>
+</resources>
