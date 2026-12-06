@@ -1,0 +1,67 @@
+{
+ "top": {
+  "bar": [
+   0.0,
+   -0.041,
+   1.701
+  ],
+  "upper_arm_to_torso_deg": 144.4,
+  "forearm_from_vertical_front_deg": 3.3,
+  "forearm_from_vertical_side_deg": 16.8,
+  "elbow_extension_deg": 163.8,
+  "elbow_below_shoulder_m": -0.273,
+  "elbow_behind_shoulder_m": -0.054
+ },
+ "bottom": {
+  "bar": [
+   0.0,
+   -0.041,
+   1.044
+  ],
+  "upper_arm_to_torso_deg": 53.1,
+  "forearm_from_vertical_front_deg": 30.2,
+  "forearm_from_vertical_side_deg": 53.3,
+  "elbow_extension_deg": 43.2,
+  "elbow_below_shoulder_m": 0.203,
+  "elbow_behind_shoulder_m": 0.041
+ },
+ "torso_lean_from_vertical_deg": 20.0,
+ "duration_s": 4.6,
+ "phases_s": {
+  "start": [
+   0.0,
+   0.6
+  ],
+  "pull": [
+   0.6,
+   1.6
+  ],
+  "squeeze": [
+   1.6,
+   1.95
+  ],
+  "return": [
+   1.95,
+   3.95
+  ],
+  "finish": [
+   3.95,
+   4.6
+  ]
+ },
+ "grip_width_m": 0.66,
+ "shoulder_joint_width_m": 0.445,
+ "grip_to_shoulder_joint_ratio": 1.48,
+ "bar_travel_vertical_m": 0.657,
+ "bar_bottom_vs_upper_chest_point_m": {
+  "in_front": 0.04,
+  "height": 0.0
+ },
+ "shoulder_joint_moves_top_to_bottom_m": {
+  "down": 0.073,
+  "back": 0.034
+ },
+ "smallest_gap_bar_to_head_m": 0.056,
+ "seat_top_m": 0.51,
+ "knee_angle_deg": 114.9
+}

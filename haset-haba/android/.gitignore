@@ -1,0 +1,3 @@
+
+# the decrypted signing key must never be committed
+release.keystore
