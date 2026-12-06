@@ -1,6 +1,8 @@
 # my-proxy
 
-This repo holds two things:
+**All of Leivi's projects (every repo, Vercel, Render, Supabase): see `PROJECTS.md` first.**
+
+This repo holds:
 - `app.py` - the original proxy.
 - `lagdel-bachazara/` - the site https://lagdel-bachazara.vercel.app ("מבצע: לגדל בחזרה") and its research assistant (/mind/).
 - `haset-haba/` - "הסט הבא", an Android training app (React + Capacitor) for Leivi's friend. Read `haset-haba/HANDOFF.md` first.
