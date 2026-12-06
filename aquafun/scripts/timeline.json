@@ -1,0 +1,261 @@
+{
+ "beat": 0.4800000000000004,
+ "t0": 0.0,
+ "total": 26.12,
+ "final_say": 0.4800000000000004,
+ "music_offset": 0.656,
+ "segs": [
+  {
+   "kind": "clip",
+   "start": 0.0,
+   "end": 0.96,
+   "clip": 4,
+   "from": 1.4,
+   "z0": 1.35,
+   "z1": 1.15,
+   "enter": "zoom",
+   "flash": 0.9,
+   "bubbles": true
+  },
+  {
+   "kind": "clip",
+   "start": 0.96,
+   "end": 3.84,
+   "clip": 1,
+   "from": 0.0,
+   "z0": 1.0,
+   "z1": 1.14,
+   "cy0": 0.45,
+   "cy1": 0.5,
+   "enter": "whip",
+   "dir": 1,
+   "captions": [
+    {
+     "type": "script",
+     "text": "\u00a1Llegamos a",
+     "y": 1420,
+     "at": 0.1,
+     "anim": "slide"
+    },
+    {
+     "type": "big",
+     "text": "AQUAFUN!",
+     "y": 1600,
+     "at": 0.35
+    }
+   ]
+  },
+  {
+   "kind": "clip",
+   "start": 3.84,
+   "end": 6.72,
+   "clip": 2,
+   "from": 0.0,
+   "z0": 1.12,
+   "z1": 1.0,
+   "cy0": 0.35,
+   "cy1": 0.5,
+   "enter": "whip",
+   "dir": -1,
+   "sparkles": true,
+   "captions": [
+    {
+     "type": "script",
+     "text": "Toboganes",
+     "y": 1440,
+     "at": 0.1,
+     "anim": "slide"
+    },
+    {
+     "type": "big",
+     "text": "\u00a1gigantes!",
+     "y": 1610,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "clip",
+   "start": 6.72,
+   "end": 9.6,
+   "clip": 3,
+   "from": 0.0,
+   "z0": 1.0,
+   "z1": 1.15,
+   "cx0": 0.5,
+   "cx1": 0.5,
+   "cy0": 0.45,
+   "cy1": 0.42,
+   "enter": "zoom",
+   "bubbles": true,
+   "captions": [
+    {
+     "type": "script",
+     "text": "Mam\u00e1 e hija,",
+     "y": 90,
+     "at": 0.1,
+     "anim": "slide"
+    },
+    {
+     "type": "big",
+     "text": "\u00a1juntas!",
+     "y": 265,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "clip",
+   "start": 9.6,
+   "end": 11.52,
+   "clip": 4,
+   "from": 0.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "cy0": 0.3,
+   "cy1": 0.45,
+   "enter": "spin",
+   "flash": 0.6,
+   "captions": [
+    {
+     "type": "script",
+     "text": "\u00a1Qu\u00e9",
+     "y": 1430,
+     "at": 0.05,
+     "anim": "drop"
+    },
+    {
+     "type": "big",
+     "text": "SPLASH!",
+     "y": 1600,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "clip",
+   "start": 11.52,
+   "end": 12.0,
+   "clip": 4,
+   "from": 2.0,
+   "z0": 1.45,
+   "z1": 1.55,
+   "cy0": 0.55,
+   "cy1": 0.55,
+   "cx0": 0.45,
+   "enter": "cut",
+   "flash": 0.5
+  },
+  {
+   "kind": "clip",
+   "start": 12.0,
+   "end": 12.48,
+   "clip": 4,
+   "from": 2.6,
+   "z0": 1.5,
+   "z1": 1.6,
+   "cy0": 0.6,
+   "cx0": 0.7,
+   "enter": "cut",
+   "flash": 0.5
+  },
+  {
+   "kind": "clip",
+   "start": 12.48,
+   "end": 12.96,
+   "clip": 2,
+   "from": 2.4,
+   "z0": 1.4,
+   "z1": 1.5,
+   "cy0": 0.6,
+   "cx0": 0.5,
+   "enter": "whip",
+   "dir": 1
+  },
+  {
+   "kind": "clip",
+   "start": 12.96,
+   "end": 13.44,
+   "clip": 3,
+   "from": 1.5,
+   "z0": 1.5,
+   "z1": 1.6,
+   "cy0": 0.28,
+   "cx0": 0.3,
+   "enter": "whip",
+   "dir": -1
+  },
+  {
+   "kind": "clip",
+   "start": 13.44,
+   "end": 13.92,
+   "clip": 1,
+   "from": 1.8,
+   "z0": 1.5,
+   "z1": 1.6,
+   "cy0": 0.45,
+   "cx0": 0.45,
+   "enter": "whip",
+   "dir": 1
+  },
+  {
+   "kind": "clip",
+   "start": 13.92,
+   "end": 14.4,
+   "clip": 3,
+   "from": 2.2,
+   "z0": 1.5,
+   "z1": 1.6,
+   "cy0": 0.3,
+   "cx0": 0.72,
+   "enter": "whip",
+   "dir": -1
+  },
+  {
+   "kind": "clip",
+   "start": 14.4,
+   "end": 17.28,
+   "clip": 5,
+   "from": 0.0,
+   "z0": 1.15,
+   "z1": 1.0,
+   "cy0": 0.6,
+   "cy1": 0.55,
+   "enter": "zoom",
+   "flash": 0.8,
+   "sparkles": true,
+   "captions": [
+    {
+     "type": "script",
+     "text": "\u00a1Ven\u00ed con",
+     "y": 110,
+     "at": 0.1,
+     "anim": "drop"
+    },
+    {
+     "type": "big",
+     "text": "tu familia!",
+     "y": 290,
+     "at": 0.3,
+     "size": 170
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "start": 17.28,
+   "end": 22.08,
+   "bubbles": true,
+   "flash": 0.7
+  },
+  {
+   "kind": "finale",
+   "start": 22.08,
+   "end": 26.12,
+   "clip": 5,
+   "from": 1.0,
+   "flash": 1.0,
+   "sparkles": true
+  }
+ ]
+}
