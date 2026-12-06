@@ -1,0 +1,82 @@
+{
+  "name": "aquafun",
+  "lang": "es",
+  "corner": "B\"SD",
+  "modest": true,
+  "theme": "water park",
+
+  "music": {"file": "music_party_125bpm.wav", "bpm": 125, "offset": 0.656},
+  "ambience": ["kids", "pool"],
+
+  "intro": {"scene": 4, "from": 1.4, "beats": 2, "sfx": "splash"},
+
+  "scenes": [
+    {
+      "image_prompt": "Pixar-style 3D animated still, vertical 9:16. A bright colourful tour bus arrives at the gate of a big sunny water park with a big sign 'AQUAFUN'. Happy Jewish women and girls step out, excited, pointing at the slides. Mothers wear long loose sleeves, high necklines, mid-calf loose skirts over leggings and colourful snoods/tichels; girls have braids or ponytails and the same modest clothes. Palm trees, blue sky, warm light. Only women and girls.",
+      "motion_prompt": "the women and girls step off the bus smiling and waving, the camera slowly pushes in, palm trees sway, sunny happy mood",
+      "caption": ["¡Llegamos a", "AQUAFUN!"]
+    },
+    {
+      "image_prompt": "Pixar-style 3D animated still, vertical 9:16. A teenage girl in modest loose long-sleeve swim dress over leggings slides down a giant twisting blue water slide, laughing, water spraying, other girls waiting at the top. Sunny water park. Only women and girls.",
+      "motion_prompt": "the girl slides fast down the twisting water slide, water splashing, joyful, camera follows",
+      "caption": ["Toboganes", "¡gigantes!"],
+      "focus": [0.5, 0.35, 0.5],
+      "fx": "sparkles",
+      "sfx": "jump", "sfx_at": 1.86
+    },
+    {
+      "image_prompt": "Pixar-style 3D animated still, vertical 9:16. A smiling mother with a colourful snood and her young daughter with braids float together on a big tube in a calm lazy river, both in modest long-sleeve loose clothing, palm trees and gentle water. Warm, loving moment. Only women and girls.",
+      "motion_prompt": "mother and daughter float gently on the tube in the lazy river, laughing and splashing softly, water ripples",
+      "caption": ["Mamá e hija,", "¡juntas!"],
+      "caption_pos": "top",
+      "focus": [0.5, 0.45, 0.42],
+      "enter": "zoom",
+      "fx": "bubbles"
+    },
+    {
+      "image_prompt": "Pixar-style 3D animated still, vertical 9:16. A giant tipping bucket on a colourful water play tower pours a huge splash of water over excited girls in modest long-sleeve loose clothes and leggings, arms up, screaming with joy. Sunny water park. Only women and girls.",
+      "motion_prompt": "the giant bucket tips and a huge wave of water crashes down on the cheering girls, big splash, droplets flying",
+      "caption": ["¡Qué", "SPLASH!"],
+      "caption_anim": "drop",
+      "beats": 4,
+      "focus": [0.5, 0.3, 0.45],
+      "enter": "spin", "flash": 0.6,
+      "sfx": "splash", "sfx_at": -0.05
+    },
+    {
+      "image_prompt": "Pixar-style 3D animated still, vertical 9:16. A big happy group of Jewish women and girls of all ages in modest colourful clothes (long sleeves, loose skirts, mothers with snoods) stand together by the pool waving at the camera, slides and palm trees behind, golden sunny light. Only women and girls.",
+      "motion_prompt": "the group of women and girls waves happily at the camera and cheers, gentle camera push in",
+      "caption": ["¡Vení con", "tu familia!"],
+      "caption_pos": "top",
+      "caption_anim": "drop",
+      "focus": [0.5, 0.6, 0.55],
+      "enter": "zoom", "flash": 0.8,
+      "fx": "sparkles"
+    }
+  ],
+
+  "montage": {"after_scene": 4, "cuts": 6},
+
+  "card": {
+    "bg_scene": 5,
+    "beats": 10,
+    "items": [
+      {"t": "script", "text": "¡Un día inolvidable!", "size": 92, "y": 70},
+      {"t": "big", "text": "AQUAFUN", "size": 190, "y": 215},
+      {"t": "text", "text": "Parque Acuático Tigre", "size": 66, "y": 465},
+      {"t": "sticker", "text": "Jueves 24 de diciembre", "size": 72, "bg": "pink", "fg": "white", "rot": -2, "y": 575},
+      {"t": "text", "text": "Salida 8:15 · Regreso 15:00", "size": 60, "y": 745},
+      {"t": "text", "text": "Juegos acuáticos de 9:00 a 14:00", "size": 48, "color": "cream", "y": 825},
+      {"t": "text", "text": "Entrada", "size": 70, "y": 905, "anim": "pop"},
+      {"t": "price", "text": "$65.000", "size": 170, "y": 990},
+      {"t": "sticker", "text": "Solo para mujeres · Con recato", "size": 56, "bg": "white", "fg": "navy", "y": 1225},
+      {"t": "text", "text": "Desde 16 años (menores, con una adulta responsable)", "size": 34, "y": 1360},
+      {"t": "text", "text": "Cupos limitados · Inscripción previa", "size": 46, "y": 1435},
+      {"t": "text", "text": "11 6675 9209", "size": 80, "y": 1495, "anim": "pop"},
+      {"t": "sticker", "text": "WhatsApp Valeria  11 3563 8662", "size": 56, "bg": "whatsapp", "fg": "white", "y": 1625},
+      {"t": "text", "text": "El maser será para la organización Or Meir", "size": 36, "y": 1785}
+    ]
+  },
+
+  "finale": {"scene": 5, "lines": ["¡Las", "ESPERAMOS!"], "beats": 8.4}
+}

@@ -1,0 +1,3 @@
+All fonts here are from Google Fonts under the SIL Open Font License 1.1 (free to use and embed):
+Pacifico, Baloo 2, Luckiest Guy (Apache 2.0), Fredoka, Rubik, Secular One, Suez One, Amatic SC.
+Hebrew files were built by merging the @fontsource hebrew + latin subsets with fontTools.

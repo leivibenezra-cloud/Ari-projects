@@ -5,6 +5,10 @@ The video is for his mother's event: a women-only (צניעות) Jewish water-pa
 **AQUAFUN – Parque Acuático Tigre, jueves 24 de diciembre**, organizer contact Valeria.
 All on-screen text is in **Spanish**. Format: vertical 9:16, 1080x1920, for WhatsApp status / Instagram.
 
+## Reusable skill (2026-12-06)
+The whole recipe is now the skill `.claude/skills/promo-video/` (one `brief.json` per video, `make.py` builds it).
+This video's brief is `examples/aquafun/brief.json` there and rebuilds the same timeline. New videos go in `videos/<name>/`.
+
 ## Status (2026-12-06): DONE
 Final approved video: `output/aquafun_final_sin_voz.mp4` (26 s).
 - The owner asked to **remove the narration**: the final version has music + water-park sounds + SFX, no voice.

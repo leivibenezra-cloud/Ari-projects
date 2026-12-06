@@ -8,5 +8,8 @@ This repo holds two things:
 
 Also here: `aquafun/` - the AQUAFUN promo video for Leivi's mother (finished). Read `aquafun/HANDOFF.md` first.
 
+**New promo videos ("סרטון", "כמו aquafun"): use skill `promo-video` (`.claude/skills/promo-video/SKILL.md`).**
+Each new video lives in `videos/<name>/`.
+
 Owner: Leivi. Phone only, Hebrew replies, no terminal commands for him, clickable links.
 Keep `main` up to date with finished work so new sessions see it.
