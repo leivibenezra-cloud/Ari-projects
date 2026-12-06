@@ -52,6 +52,7 @@ Network hosts added to the "Claude" environment for this work (owner said to kee
 ai-gateway.vercel.sh (Vercel AI Gateway key saved; Vercel AI credit balance is $0, unused),
 huggingface.co, zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space (HF token saved),
 us.aws.cdn.hf.co, cas-bridge.xethub.hf.co, cdn-lfs.hf.co, cdn-lfs-us-1.hf.co.
+ElevenLabs (2026-12-06): key saved as network secret for api.elevenlabs.io (header xi-api-key, free tier 10k chars/month). Tested TTS OK. Suno has no official API: owner makes songs in the app and sends the file.
 Figma Weave could not be linked from the phone (it requires desktop).
 
 ## Event details used on screen
