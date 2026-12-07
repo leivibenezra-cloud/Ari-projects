@@ -36,3 +36,9 @@ Owner: videos did not play with the phone's adult-content filter on.
   HLS player, downloads). Media/files only (HTML -> redirect home), same SSRF guard via `lookup`,
   Range passed through, HLS playlists rewritten so segments also come back through the proxy.
   Not yet confirmed on the owner's phone.
+
+## 2026-12-07 (3): second service
+Owner's line is filtered by NetSpark (he has the code and can turn it off); NetSpark blocked
+maavar-proxy.onrender.com. At his request, a second Render service `maavar` (https://maavar.onrender.com,
+same code, branch, env and password) was created so he can test whether a neutral name changes anything.
+Both services auto-deploy from `main`. Delete one only with Leivi's explicit approval.
