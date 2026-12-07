@@ -3,9 +3,9 @@
 ## מה זה
 - אתר: https://lagdel-bachazara.vercel.app ("מבצע: לקבל את עצמי בחזרה", תוכנית 30 יום).
 - עוזר מחקר "גוף ונפש": https://lagdel-bachazara.vercel.app/mind/
-- קוד: ריפו `leivibenezra-cloud/my-proxy` (ציבורי!), תיקייה `lagdel-bachazara/`, ענף `main`.
+- קוד: ריפו `leivibenezra-cloud/Ari-projects` (לשעבר my-proxy, ציבורי!), תיקייה `lagdel-bachazara/`, ענף `main`.
 - Vercel: team `team_GonykhIsIa9y9x1x6doilUQb`, project `prj_O8OcK0bnIjfnQGZ1xlGzZMAuqfLT`. Root Directory = `lagdel-bachazara` (נשמר בפרויקט, אז גם Redeploy בכפתור עובד).
-- פריסה: Vercel MCP `create_deployment` עם `gitSource {type:github, org:leivibenezra-cloud, repo:my-proxy, ref:<branch>, sha:<commit>}`, `target: production`. לבדוק אחר כך שהאתר מחזיר 200.
+- פריסה: Vercel MCP `create_deployment` עם `gitSource {type:github, org:leivibenezra-cloud, repo:Ari-projects, ref:<branch>, sha:<commit>}`, `target: production`. לבדוק אחר כך שהאתר מחזיר 200.
 
 ## הבעלים
 - ליווי, עובד רק מהטלפון, עברית, בלי פקודות טרמינל. לשלוח קישורים לחיצים (גם קישורי GitHub עם מילוי מראש).
@@ -53,6 +53,6 @@
 - הדפדפן לא מקבל שם קובץ בעברית בהורדה, לכן הקבצים נקראים journal-*.txt ו־conversations.txt.
 
 ## פתוח (לא דחוף)
-- הריפו `my-proxy` ציבורי. אפשר להעביר לריפו פרטי אם ליווי יפתח אחד.
+- הריפו `Ari-projects` ציבורי. אפשר להעביר לריפו פרטי אם ליווי יפתח אחד.
 - ICD-11 לא מחובר (דורש הרשמה ל־WHO).
 - להציע לליווי למחוק את הטוקן `lagdel-mind` ב־GitHub ואת `GITHUB_MODELS_KEY` ב־Vercel.
