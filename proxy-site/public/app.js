@@ -51,12 +51,18 @@ const scramjet = new ScramjetController({
 		},
 		decode: (s) => {
 			if (!s) return s;
+			// Sites add "#..." or "?..." after our code (YouTube adds #searching): decode the code, keep the tail.
+			const cut = s.search(/[?#]/);
+			const code = cut < 0 ? s : s.slice(0, cut);
+			let tail = cut < 0 ? "" : s.slice(cut);
 			try {
-				const b = s.replace(/-/g, "+").replace(/_/g, "/");
+				const b = code.replace(/-/g, "+").replace(/_/g, "/");
 				const t = decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))));
 				let o = "";
 				for (let i = 0; i < t.length; i++) o += String.fromCharCode(t.charCodeAt(i) ^ ((i % 7) + 3));
-				return o;
+				if (tail.startsWith("#")) o = o.split("#")[0];
+				else if (tail.startsWith("?") && o.includes("?")) tail = "&" + tail.slice(1);
+				return o + tail;
 			} catch {
 				return s;
 			}

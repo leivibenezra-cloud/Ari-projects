@@ -157,7 +157,7 @@ fastify.post("/logout", (req, reply) => {
 });
 
 const pre = { preCompressed: true };
-fastify.register(fastifyStatic, { root: publicPath, decorateReply: true, maxAge: "1h", ...pre });
+fastify.register(fastifyStatic, { root: publicPath, decorateReply: true, maxAge: 0, ...pre }); // always revalidate, so fixes reach phones at once
 fastify.register(fastifyStatic, { root: scramjetPath, prefix: "/scram/", decorateReply: false, maxAge: "7d", ...pre });
 fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false, maxAge: "7d", ...pre });
 fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decorateReply: false, maxAge: "7d", ...pre });
