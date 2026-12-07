@@ -39,6 +39,29 @@ function drawRoute() {
 const { ScramjetController } = $scramjetLoadController();
 const scramjet = new ScramjetController({
 	files: { wasm: "/scram/scramjet.wasm.wasm", all: "/scram/scramjet.all.js", sync: "/scram/scramjet.sync.js" },
+	// Scramble the real address inside our URLs, so the site's name never appears in the address bar,
+	// history, or anything on the phone that reads URLs. Same scheme as decodeTarget() in src/index.js.
+	// These functions are sent to the service worker as text: they must not use anything from outside.
+	codec: {
+		encode: (s) => {
+			if (!s) return s;
+			let o = "";
+			for (let i = 0; i < s.length; i++) o += String.fromCharCode(s.charCodeAt(i) ^ ((i % 7) + 3));
+			return btoa(unescape(encodeURIComponent(o))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+		},
+		decode: (s) => {
+			if (!s) return s;
+			try {
+				const b = s.replace(/-/g, "+").replace(/_/g, "/");
+				const t = decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))));
+				let o = "";
+				for (let i = 0; i < t.length; i++) o += String.fromCharCode(t.charCodeAt(i) ^ ((i % 7) + 3));
+				return o;
+			} catch {
+				return s;
+			}
+		},
+	},
 });
 scramjet.init();
 const connection = new BareMux.BareMuxConnection("/baremux/worker.js");

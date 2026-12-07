@@ -27,3 +27,12 @@ Render web service `maavar-proxy` (free, Frankfurt), branch `main`, build `cd pr
 start `cd proxy-site && npm start`, env `PROXY_PASSWORD`. Free plan sleeps after 15 min idle
 (first open ~1 min) and has a monthly bandwidth cap: video uses it fast.
 Known: YouTube/Google may ask for a CAPTCHA from a datacenter IP (Scramjet README says so).
+
+## 2026-12-07 (2): video fix
+Owner: videos did not play with the phone's adult-content filter on.
+- URLs are now scrambled (XOR + base64url codec in `public/app.js`, mirrored by `decodeTarget` in
+  `src/index.js`), so site names never appear in our URLs for on-device URL filters to read.
+- Server fallback `GET/HEAD /scramjet/<code>`: for requests that skip the service worker (iPhone's native
+  HLS player, downloads). Media/files only (HTML -> redirect home), same SSRF guard via `lookup`,
+  Range passed through, HLS playlists rewritten so segments also come back through the proxy.
+  Not yet confirmed on the owner's phone.

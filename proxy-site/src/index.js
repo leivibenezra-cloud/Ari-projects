@@ -1,5 +1,6 @@
 // Private web proxy: Scramjet (in the browser) + Wisp (on this server), behind one shared password.
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -198,6 +199,108 @@ fastify.get("/api/locate", async (req, reply) => {
 	}
 });
 fastify.get("/api/ping", async (req, reply) => reply.header("Cache-Control", "no-store").send({ t: Date.now() }));
+
+// ───── Backup path for media that skips the service worker ─────
+// iPhone's built-in video player (HLS) and some download requests ask the server for /scramjet/<code>
+// directly instead of going through the service worker. For those (media and files only, never pages)
+// the server fetches the file itself, keeping the same SSRF guard, and rewrites HLS playlists so every
+// segment comes back through here too.
+const XOR = (s) => {
+	let o = "";
+	for (let i = 0; i < s.length; i++) o += String.fromCharCode(s.charCodeAt(i) ^ ((i % 7) + 3));
+	return o;
+};
+function decodeTarget(code) {
+	try {
+		const url = new URL(XOR(Buffer.from(code, "base64url").toString("utf8")));
+		return url.protocol === "https:" || url.protocol === "http:" ? url : null;
+	} catch {
+		return null;
+	}
+}
+const encodeTarget = (url) => Buffer.from(XOR(String(url)), "utf8").toString("base64url");
+function guardedLookup(hostname, options, cb) {
+	safeLookup(hostname).then(
+		(address) => {
+			const family = isIP(address);
+			options && options.all ? cb(null, [{ address, family }]) : cb(null, address, family);
+		},
+		(err) => cb(err)
+	);
+}
+function fetchUpstream(url, req, hops = 0) {
+	return new Promise((resolve, reject) => {
+		if (isIP(url.hostname.replace(/^\[|\]$/g, ""))) return reject(new Error("direct ip"));
+		const headers = { "user-agent": req.headers["user-agent"] || "Mozilla/5.0", accept: req.headers.accept || "*/*" };
+		if (req.headers.range) headers.range = req.headers.range;
+		const r = (url.protocol === "https:" ? httpsRequest : httpRequest)(
+			url,
+			{ method: req.method === "HEAD" ? "HEAD" : "GET", headers, lookup: guardedLookup, timeout: 20_000 },
+			(res) => {
+				if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops < 5) {
+					res.resume();
+					try {
+						return resolve(fetchUpstream(new URL(res.headers.location, url), req, hops + 1));
+					} catch (e) {
+						return reject(e);
+					}
+				}
+				resolve({ res, url });
+			}
+		);
+		r.on("timeout", () => r.destroy(new Error("timeout")));
+		r.on("error", reject);
+		r.end();
+	});
+}
+const isPlaylist = (type, url) => /mpegurl/i.test(type || "") || /\.m3u8$/i.test(url.pathname);
+function rewritePlaylist(text, base) {
+	const wrap = (u) => "/scramjet/" + encodeTarget(new URL(u, base));
+	return text
+		.split(/\r?\n/)
+		.map((line) => {
+			const t = line.trim();
+			if (!t) return line;
+			if (t.startsWith("#")) return line.replace(/URI="([^"]+)"/g, (_, u) => `URI="${wrap(u)}"`);
+			return wrap(t);
+		})
+		.join("\n");
+}
+fastify.route({
+	method: ["GET", "HEAD"],
+	url: "/scramjet/*",
+	handler: async (req, reply) => {
+		const target = decodeTarget(String(req.params["*"] || "").split("/")[0]);
+		if (!target) return reply.code(400).type("text/plain").send("400");
+		let up;
+		try {
+			up = await fetchUpstream(target, req);
+		} catch {
+			return reply.code(502).type("text/plain").send("502");
+		}
+		const { res, url } = up;
+		const type = res.headers["content-type"] || "";
+		if (/text\/html/i.test(type)) {
+			res.resume();
+			return reply.redirect("/");
+		}
+		reply.header("Cache-Control", "no-store");
+		if (isPlaylist(type, url) && req.method === "GET") {
+			let body = "";
+			res.setEncoding("utf8");
+			for await (const chunk of res) {
+				body += chunk;
+				if (body.length > 2_000_000) break;
+			}
+			return reply.code(res.statusCode).type("application/vnd.apple.mpegurl").send(rewritePlaylist(body, url));
+		}
+		for (const h of ["content-type", "content-length", "content-range", "accept-ranges", "last-modified", "etag"]) {
+			if (res.headers[h]) reply.header(h, res.headers[h]);
+		}
+		reply.header("Cross-Origin-Resource-Policy", "same-origin");
+		return reply.code(res.statusCode).send(res);
+	},
+});
 
 fastify.get("/healthz", (req, reply) => reply.send("ok"));
 fastify.setNotFoundHandler((req, reply) => reply.code(404).type("text/plain").send("404"));
