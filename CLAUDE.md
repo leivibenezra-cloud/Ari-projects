@@ -4,6 +4,7 @@
 
 This repo holds:
 - `app.py` - the original proxy ("גלישה פרטית", Render service `my-proxy`); the repo was named after it.
+- `proxy-site/` - "המעבר", the new private proxy site (Scramjet, Render `maavar-proxy`). Read `proxy-site/HANDOFF.md` first.
 - `lagdel-bachazara/` - the site https://lagdel-bachazara.vercel.app ("מבצע: לגדל בחזרה") and its research assistant (/mind/).
 - `haset-haba/` - "הסט הבא", an Android training app (React + Capacitor) for Leivi's friend. Read `haset-haba/HANDOFF.md` first.
 
