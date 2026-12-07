@@ -34,3 +34,27 @@ export type Inscripcion = {
   origen: "sitio" | "gestion";
   creado: string;
 };
+
+export type Parada = { hora: string; texto: string };
+
+/** What the public site may see of an event. */
+export type EventoPublico = {
+  id: string;
+  titulo: string;
+  lugar: string | null;
+  fecha: string; // YYYY-MM-DD
+  horario: Parada[];
+  precio: number;
+  edad_min: number;
+  cupos_limitados: boolean;
+  nota: string | null;
+  telefono: string | null;
+  whatsapp_nombre: string | null;
+  whatsapp: string | null;
+  abierto: boolean;
+  lleno: boolean;
+};
+
+export async function eventosPublicos() {
+  return rpc<EventoPublico[]>("eventos_publicos", {});
+}

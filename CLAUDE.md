@@ -10,7 +10,7 @@ This repo holds:
 
 **For any work on lagdel-bachazara: read `lagdel-bachazara/HANDOFF.md` first.**
 
-- `eventos/` - AQUAFUN registration site + organizer system (Next.js, Vercel `aquafun-tigre`). Read `eventos/HANDOFF.md` first.
+- `eventos/` - Or Meir events site (all events, registration) + organizer system (Next.js, Vercel `aquafun-tigre`). Read `eventos/HANDOFF.md` first.
 
 Also here: `aquafun/` - the AQUAFUN promo video for Leivi's mother (finished). Read `aquafun/HANDOFF.md` first.
 

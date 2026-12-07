@@ -1,22 +1,16 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Logo, WhatsApp, Plus, Search, Trash } from "../icons";
+import { fecha, money, wa } from "@/lib/fmt";
+import EventForm, { type EventoAdmin } from "./EventForm";
 
 type Estado = "debe" | "sena" | "pago";
 type Row = { id: string; nombre: string; telefono: string; edad: number; emergencia: string | null; adulta_nombre: string | null; adulta_telefono: string | null; estado: Estado; monto_sena: number | null; origen: string; creado: string };
 
-const PRICE = 65000;
-const money = (n: number) => "$" + Math.max(0, n).toLocaleString("es-AR");
-const wa = (phone: string) => {
-  let d = phone.replace(/\D/g, "");
-  if (d.startsWith("54")) d = d.slice(2);
-  if (d.startsWith("0")) d = d.slice(1);
-  if (d.startsWith("9")) d = d.slice(1);
-  return "https://wa.me/549" + d;
-};
 const FILTERS: [Estado | "todas", string][] = [["todas", "Todas"], ["debe", "No pagaron"], ["sena", "Seña"], ["pago", "Pagaron"]];
 
-export default function Panel() {
+function Lista({ ev, onChange }: { ev: EventoAdmin; onChange: () => void }) {
+  const PRICE = ev.precio;
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");
@@ -25,17 +19,17 @@ export default function Panel() {
   const [open, setOpen] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/gestion/datos", { cache: "no-store" });
+    const res = await fetch("/api/gestion/datos?evento=" + encodeURIComponent(ev.id), { cache: "no-store" });
     if (res.status === 401) { location.reload(); return; }
     if (!res.ok) { setErr("No se pudieron cargar los datos."); return; }
     setRows(await res.json()); setErr("");
-  }, []);
+  }, [ev.id]);
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
 
   async function post(body: object) {
     const res = await fetch("/api/gestion/datos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) { const d = await res.json().catch(() => ({})); setErr(d.error || "No se pudo guardar."); }
-    await load();
+    await load(); onChange();
   }
   function setEstado(r: Row, estado: Estado, monto?: number | null) {
     setRows((rs) => rs && rs.map((x) => (x.id === r.id ? { ...x, estado, monto_sena: estado === "sena" ? monto ?? x.monto_sena : null } : x)));
@@ -44,7 +38,7 @@ export default function Panel() {
   async function addRow(e: React.FormEvent) {
     e.preventDefault();
     if (!add.nombre.trim() || !add.telefono.trim() || !add.edad) return;
-    await post({ accion: "agregar", ...add });
+    await post({ accion: "agregar", evento: ev.id, ...add });
     setAdd({ nombre: "", telefono: "", edad: "" });
   }
   function remove(r: Row) {
@@ -52,7 +46,6 @@ export default function Panel() {
     setRows((rs) => rs && rs.filter((x) => x.id !== r.id));
     post({ accion: "borrar", id: r.id });
   }
-  async function logout() { await fetch("/api/gestion/logout", { method: "POST" }); location.reload(); }
 
   const all = rows ?? [];
   const stats = useMemo(() => {
@@ -66,35 +59,13 @@ export default function Panel() {
     (!q.trim() || r.nombre.toLowerCase().includes(q.trim().toLowerCase()) || r.telefono.replace(/\D/g, "").includes(q.replace(/\D/g, "") || "~")));
 
   return (
-    <div style={{ minHeight: "100dvh" }}>
-      <header style={{ background: "var(--ink)", color: "var(--paper)" }}>
-        <div style={{ maxWidth: 1240, margin: "0 auto", padding: "16px clamp(16px,3vw,40px)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}><Logo dark /><span style={{ fontSize: 15, color: "rgba(239,237,232,.7)" }}>Gestión</span></div>
-          <div style={{ display: "flex", gap: 18, alignItems: "center", fontSize: 14 }}>
-            <a href="/" style={{ color: "rgba(239,237,232,.8)" }}>Ver sitio</a>
-            <button className="btn" onClick={logout} style={{ background: "none", color: "rgba(239,237,232,.8)", padding: 0, fontSize: 14 }}>Salir</button>
-          </div>
-        </div>
-      </header>
-
-      <main style={{ maxWidth: 1240, margin: "0 auto", padding: "clamp(20px,3.4vw,44px) clamp(16px,3vw,40px) 64px", display: "flex", flexDirection: "column", gap: 28 }}>
-        <section aria-label="Salida" style={{ background: "var(--green)", color: "var(--paper)", borderRadius: 32, display: "flex", flexWrap: "wrap", overflow: "hidden" }}>
-          <div style={{ flex: "1 1 320px", padding: "clamp(24px,3vw,36px)", display: "flex", gap: 24, alignItems: "center", borderRight: "1.5px dashed rgba(239,237,232,.25)" }}>
-            <div style={{ lineHeight: 0.85, textAlign: "center" }}><div className="d" style={{ fontSize: 84, fontWeight: 800 }}>24</div><div style={{ fontSize: 12, letterSpacing: ".16em", marginTop: 8 }}>JUE · DIC</div></div>
-            <div><div className="d" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1 }}>AQUAFUN</div><div className="s" style={{ fontSize: 24, color: "rgba(239,237,232,.85)" }}>Parque Acuático Tigre</div></div>
-          </div>
-          <div style={{ flex: "1.4 1 420px", padding: "clamp(24px,3vw,36px)", display: "flex", flexWrap: "wrap", gap: 28, alignItems: "center" }}>
-            {[["Salida", "8:15"], ["Juegos", "9:00–14:00"], ["Regreso", "15:00"], ["Entrada", "$65.000"]].map(([l, v]) => (
-              <div key={l}><div className="eyebrow" style={{ fontSize: 11, color: "var(--mint)" }}>{l}</div><div className="d" style={{ fontSize: 30, fontWeight: 700 }}>{v}</div></div>
-            ))}
-          </div>
-        </section>
-
+    <>
         <section aria-label="Resumen" className="counters">
           <div className="counter"><div className="l">Inscriptas</div><div className="d v">{rows ? all.length : "–"}</div></div>
           <div className="counter"><div className="l"><span className="sw" style={{ background: "var(--green)" }} />Pagaron todo</div><div className="d v">{stats.pago}</div></div>
           <div className="counter"><div className="l"><span className="sw" style={{ background: "var(--orange)" }} />Seña</div><div className="d v">{stats.sena}</div></div>
           <div className="counter"><div className="l"><span className="sw" style={{ border: "1.5px solid var(--ink)" }} />No pagaron</div><div className="d v">{stats.debe}</div></div>
+          {ev.cupo ? <div className="counter"><div className="l">Lugares libres</div><div className="d v">{rows ? Math.max(0, ev.cupo - all.length) : "–"}<span className="s" style={{ fontSize: ".45em", color: "var(--muted)" }}> de {ev.cupo}</span></div></div> : null}
           <div className="counter"><div className="l">Cobrado / falta</div><div className="d" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.2, marginTop: 6 }}>{money(stats.got)}</div><div className="d" style={{ fontSize: 22, fontWeight: 700, color: "var(--orange-text)" }}>falta {money(stats.missing)}</div></div>
         </section>
 
@@ -163,6 +134,103 @@ export default function Panel() {
             ))}
           </div>
         </section>
+    </>
+  );
+}
+
+export default function Panel() {
+  const [evs, setEvs] = useState<EventoAdmin[] | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [mode, setMode] = useState<"ver" | "editar" | "nuevo">("ver");
+  const [err, setErr] = useState("");
+
+  const loadEvs = useCallback(async () => {
+    const res = await fetch("/api/gestion/eventos", { cache: "no-store" });
+    if (res.status === 401) { location.reload(); return; }
+    if (!res.ok) { setErr("No se pudieron cargar los eventos."); return; }
+    const list: EventoAdmin[] = await res.json();
+    setEvs(list); setErr("");
+    setSel((cur) => {
+      if (cur && list.some((e) => e.id === cur)) return cur;
+      const hoy = new Date().toISOString().slice(0, 10);
+      const next = [...list].filter((e) => e.fecha >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
+      return (next ?? list[0])?.id ?? null;
+    });
+  }, []);
+  useEffect(() => { loadEvs(); }, [loadEvs]);
+  async function logout() { await fetch("/api/gestion/logout", { method: "POST" }); location.reload(); }
+
+  const ev = evs?.find((e) => e.id === sel) ?? null;
+  const sorted = [...(evs ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+  return (
+    <div style={{ minHeight: "100dvh" }}>
+      <header style={{ background: "var(--ink)", color: "var(--paper)" }}>
+        <div style={{ maxWidth: 1240, margin: "0 auto", padding: "16px clamp(16px,3vw,40px)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}><Logo dark /><span className="d" style={{ fontWeight: 800, fontSize: 18 }}>Or Meir</span><span style={{ fontSize: 15, color: "rgba(239,237,232,.7)" }}>Gestión</span></div>
+          <div style={{ display: "flex", gap: 18, alignItems: "center", fontSize: 14 }}>
+            <a href="/" style={{ color: "rgba(239,237,232,.8)" }}>Ver sitio</a>
+            <button className="btn" onClick={logout} style={{ background: "none", color: "rgba(239,237,232,.8)", padding: 0, fontSize: 14 }}>Salir</button>
+          </div>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 1240, margin: "0 auto", padding: "clamp(20px,3.4vw,44px) clamp(16px,3vw,40px) 64px", display: "flex", flexDirection: "column", gap: 28 }}>
+        <nav aria-label="Eventos" className="ev-tabs">
+          {sorted.map((e) => {
+            const f = fecha(e.fecha);
+            return (
+              <button key={e.id} className="chip ev-tab" aria-pressed={mode !== "nuevo" && sel === e.id} onClick={() => { setSel(e.id); setMode("ver"); }}>
+                <b>{e.titulo}</b><span>{f.dia} {f.mes.slice(0, 3)} · {e.inscriptas}</span>
+              </button>
+            );
+          })}
+          <button className="chip ev-tab" aria-pressed={mode === "nuevo"} onClick={() => setMode("nuevo")}><Plus />Nuevo evento</button>
+        </nav>
+
+        {err && <div className="note" style={{ background: "#FFE1D6" }} role="alert">{err}</div>}
+        {!evs && !err && <p style={{ color: "var(--muted)" }}>Cargando…</p>}
+
+        {mode === "nuevo" && (
+          <EventForm key="nuevo" base={evs?.[0]} onCancel={() => setMode("ver")} onSaved={async (id) => { await loadEvs(); setSel(id); setMode("ver"); }} />
+        )}
+        {mode === "editar" && ev && (
+          <EventForm key={ev.id} ev={ev} onCancel={() => setMode("ver")} onSaved={async () => { await loadEvs(); setMode("ver"); }} />
+        )}
+
+        {mode === "ver" && ev && (() => {
+          const f = fecha(ev.fecha);
+          const stats: [string, string][] = [...ev.horario.map((p) => [p.texto, p.hora] as [string, string]), ...(ev.precio > 0 ? [["Entrada", money(ev.precio)] as [string, string]] : [])];
+          return (
+            <>
+              <section aria-label="Evento" style={{ background: "var(--green)", color: "var(--paper)", borderRadius: 32, display: "flex", flexWrap: "wrap", overflow: "hidden" }}>
+                <div style={{ flex: "1 1 320px", padding: "clamp(24px,3vw,36px)", display: "flex", gap: 24, alignItems: "center", borderRight: "1.5px dashed rgba(239,237,232,.25)" }}>
+                  <div style={{ lineHeight: 0.85, textAlign: "center" }}><div className="d" style={{ fontSize: 84, fontWeight: 800 }}>{f.dia}</div><div style={{ fontSize: 12, letterSpacing: ".16em", marginTop: 8, textTransform: "uppercase" }}>{f.semana.slice(0, 3)} · {f.mes.slice(0, 3)}</div></div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="d" style={{ fontSize: "clamp(26px,7.5vw,40px)", fontWeight: 800, lineHeight: 1, overflowWrap: "break-word" }}>{ev.titulo}</div>
+                    {ev.lugar && <div className="s" style={{ fontSize: 24, color: "rgba(239,237,232,.85)" }}>{ev.lugar}</div>}
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                      <span className="tag">{ev.publicado ? "Publicado" : "Oculto"}</span>
+                      <span className="tag">{ev.abierto ? "Inscripción abierta" : "Inscripción cerrada"}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ flex: "1.4 1 420px", padding: "clamp(24px,3vw,36px)", display: "flex", flexDirection: "column", gap: 20, justifyContent: "center" }}>
+                  {stats.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 28 }}>
+                      {stats.map(([l, v], i) => <div key={i}><div className="eyebrow" style={{ fontSize: 11, color: "var(--mint)" }}>{l}</div><div className="d" style={{ fontSize: 30, fontWeight: 700 }}>{v}</div></div>)}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                    <button className="btn btn-line-light" onClick={() => setMode("editar")} style={{ height: 44, padding: "0 20px", fontSize: 15 }}>Editar evento</button>
+                    {ev.publicado && <a className="btn btn-line-light" href={`/e/${ev.id}`} target="_blank" rel="noreferrer" style={{ height: 44, padding: "0 20px", fontSize: 15 }}>Ver en el sitio</a>}
+                  </div>
+                </div>
+              </section>
+              <Lista key={ev.id} ev={ev} onChange={loadEvs} />
+            </>
+          );
+        })()}
       </main>
     </div>
   );

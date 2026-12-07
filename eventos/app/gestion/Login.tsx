@@ -15,7 +15,7 @@ export default function Login() {
     <main style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <form onSubmit={go} style={{ width: "100%", maxWidth: 420, background: "var(--ink)", color: "var(--paper)", borderRadius: 32, padding: 32, display: "flex", flexDirection: "column", gap: 22 }}>
         <Logo dark />
-        <h1 className="d" style={{ margin: 0, fontSize: 44, fontWeight: 800, lineHeight: 0.95 }}>Gestión<br /><span className="s" style={{ color: "var(--orange-soft)" }}>AQUAFUN</span></h1>
+        <h1 className="d" style={{ margin: 0, fontSize: 44, fontWeight: 800, lineHeight: 0.95 }}>Gestión<br /><span className="s" style={{ color: "var(--orange-soft)" }}>Or Meir</span></h1>
         <label className="field" style={{ color: "var(--paper)" }}>Contraseña
           <input className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} style={{ color: "var(--ink)" }} />
         </label>

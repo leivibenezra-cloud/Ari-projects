@@ -5,15 +5,17 @@ import { Check, WhatsApp } from "./icons";
 type Form = { nombre: string; telefono: string; edad: string; emergencia: string; adultaNombre: string; adultaTelefono: string; acepto: boolean; website: string };
 const EMPTY: Form = { nombre: "", telefono: "", edad: "", emergencia: "", adultaNombre: "", adultaTelefono: "", acepto: false, website: "" };
 
-export default function RegistrationForm() {
+export type EventoForm = { id: string; titulo: string; edadMin: number; cuando: string; whatsappNombre: string | null; waLink: string | null };
+
+export default function RegistrationForm({ evento }: { evento: EventoForm }) {
   const [f, setF] = useState<Form>(EMPTY);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
   const [doneName, setDoneName] = useState("");
 
   const edad = parseInt(f.edad, 10);
-  const young = !isNaN(edad) && edad < 16;
-  const minor = !isNaN(edad) && edad >= 16 && edad < 18;
+  const young = !isNaN(edad) && edad < Math.max(evento.edadMin, 1);
+  const minor = !isNaN(edad) && !young && edad < 18;
   const ready = f.nombre.trim().length >= 2 && f.telefono.trim().length >= 6 && !isNaN(edad) && !young && f.emergencia.trim() && f.acepto
     && (!minor || (f.adultaNombre.trim() && f.adultaTelefono.trim()));
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -24,7 +26,7 @@ export default function RegistrationForm() {
     if (!ready || state === "sending") return;
     setState("sending"); setError("");
     try {
-      const res = await fetch("/api/inscribir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const res = await fetch("/api/inscribir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, evento: evento.id }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error");
       setDoneName(f.nombre.trim().split(" ")[0]);
@@ -40,8 +42,8 @@ export default function RegistrationForm() {
       <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "flex-start" }} role="status">
         <span style={{ width: 64, height: 64, borderRadius: 22, background: "var(--green)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Check /></span>
         <h3 className="d" style={{ margin: 0, fontSize: 44, fontWeight: 800, lineHeight: 1 }}>¡Listo, {doneName}!</h3>
-        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>Quedaste inscripta a AQUAFUN. Jueves 24 de diciembre, salida 8:15.</p>
-        <a className="btn btn-line" href="https://wa.me/5491135638662" style={{ height: 52, padding: "0 22px" }}><WhatsApp size={18} />Para el pago, escribile a Valeria</a>
+        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>Quedaste inscripta a {evento.titulo}. {evento.cuando}.</p>
+        {evento.waLink && <a className="btn btn-line" href={evento.waLink} style={{ height: 52, padding: "0 22px" }}><WhatsApp size={18} />Para el pago, escribile a {evento.whatsappNombre || "la organización"}</a>}
         <button className="btn" type="button" onClick={() => setState("idle")} style={{ background: "none", padding: 0, textDecoration: "underline", fontSize: 15, color: "var(--muted)" }}>Inscribir a otra persona</button>
       </div>
     );
@@ -54,7 +56,7 @@ export default function RegistrationForm() {
         <label className="field" style={{ flex: "2 1 200px" }}>Teléfono<input className="input" type="tel" inputMode="tel" autoComplete="tel" value={f.telefono} onChange={set("telefono")} required /></label>
         <label className="field" style={{ flex: "1 1 100px" }}>Edad<input className="input" type="number" inputMode="numeric" min={1} max={120} value={f.edad} onChange={set("edad")} required /></label>
       </div>
-      {young && <div className="note" style={{ background: "#FFE1D6" }} role="alert">AQUAFUN es desde 16 años.</div>}
+      {young && <div className="note" style={{ background: "#FFE1D6" }} role="alert">{evento.titulo} es desde {evento.edadMin} años.</div>}
       {minor && (
         <fieldset style={{ border: 0, margin: 0, display: "flex", flexDirection: "column", gap: 16, padding: 20, borderRadius: 20, background: "var(--sky)" }}>
           <legend style={{ float: "left", padding: 0, fontSize: 15, fontWeight: 600 }}>Menores, con una adulta responsable</legend>

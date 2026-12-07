@@ -5,8 +5,8 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AQUAFUN · Parque Acuático Tigre · Jueves 24 de diciembre",
-  description: "Solo para mujeres, con recato. Salida 8:15, regreso 15:00. Entrada $65.000. Inscripción previa.",
+  title: "Organización Or Meir · Eventos para mujeres",
+  description: "Eventos solo para mujeres, con recato. Inscripción previa.",
 };
 
 export const viewport: Viewport = { themeColor: "#EFEDE8", width: "device-width", initialScale: 1 };

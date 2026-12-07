@@ -4,7 +4,7 @@ import Login from "./Login";
 import Panel from "./Panel";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Gestión · AQUAFUN", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Gestión · Or Meir", robots: { index: false, follow: false } };
 
 export default async function Gestion() {
   return (await isAdmin()) ? <Panel /> : <Login />;

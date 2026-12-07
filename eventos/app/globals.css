@@ -98,3 +98,24 @@ button,input{font:inherit;color:inherit}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .icon-btn{width:44px;height:44px;flex:0 0 auto;border-radius:99px;border:1.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;background:transparent;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* brand + event list */
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-0.03em}
+.hero-text{container-type:inline-size}
+.ev-card{display:flex;flex-wrap:wrap;align-items:stretch;background:var(--card);border:1px solid rgba(21,22,26,.08);border-radius:28px;overflow:hidden;transition:transform .25s var(--spring)}
+.ev-card:active{transform:scale(.985)}
+.ev-date{flex:0 0 auto;width:132px;background:var(--ink);color:var(--paper);padding:24px 22px;display:flex;flex-direction:column;justify-content:center;border-right:1.5px dashed rgba(239,237,232,.3)}
+.ev-go{align-self:center;display:inline-flex;align-items:center;gap:14px;margin:0 clamp(20px,2.6vw,32px) 20px;font-weight:600;font-size:16px}
+.ev-arrow{width:48px;height:48px;border-radius:999px;background:var(--orange);display:inline-flex;align-items:center;justify-content:center}
+@media (min-width:700px){.ev-go{margin-bottom:0}}
+@media (hover:hover) and (pointer:fine){.ev-card:hover .ev-arrow{transform:translateX(3px)}.ev-arrow{transition:transform .25s var(--spring)}}
+@media (max-width:520px){.ev-date{width:100%;flex-direction:row;align-items:center;gap:16px;border-right:0;padding:18px 22px}.ev-date br{display:none}}
+
+/* admin: events */
+.ev-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.ev-tab{height:auto;min-height:52px;padding:8px 18px;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;flex:0 0 auto;text-align:left}
+.ev-tab span{font-size:12px;opacity:.75}
+.ev-tab:last-child{flex-direction:row;align-items:center;gap:8px}
+.tag{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(239,237,232,.14)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+button.chip,button.btn{font-family:inherit}

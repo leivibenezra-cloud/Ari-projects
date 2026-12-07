@@ -9,6 +9,7 @@ export async function POST(req: Request) {
   if (s(body.website, 50)) return NextResponse.json({ ok: true }); // honeypot
   const edad = Number(body.edad);
   const args = {
+    p_evento: s(body.evento, 60),
     p_nombre: s(body.nombre, 120),
     p_telefono: s(body.telefono, 40),
     p_edad: Number.isFinite(edad) ? Math.trunc(edad) : null,
