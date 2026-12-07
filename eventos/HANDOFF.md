@@ -5,7 +5,8 @@ Only facts Leivi gave go on the site (from the AQUAFUN flyer, see `aquafun/HANDO
 numbers, testimonials or copy.** Missing facts: ask him.
 
 ## Live
-- Vercel project `aquafun-tigre` (team `team_GonykhIsIa9y9x1x6doilUQb`), Root Directory `eventos`.
+- **https://aquafun-tigre.vercel.app** (organizer: /gestion). Live since 2026-12-07, tested end to end (register, login, list, delete).
+- Vercel project `aquafun-tigre` (`prj_FQx5PJYTFeMTkb4chUSxIQbLeoMd`) (team `team_GonykhIsIa9y9x1x6doilUQb`), Root Directory `eventos`. Production deployed with `create_deployment` from branch `claude/practical-tesla-bba06q` (Vercel's production branch is `main`). Vercel Authentication only on previews.
 - Organizer page: `/gestion`, password = Vercel env `ADMIN_PASSWORD` (Leivi has it; never commit it).
 
 ## Stack
