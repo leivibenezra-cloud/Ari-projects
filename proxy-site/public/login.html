@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="theme-color" content="#04100e">
+	<title>המעבר - כניסה</title>
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+	<link rel="preload" href="/fonts/frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="/style.css">
+	<script src="/map.js" defer></script>
+</head>
+<body class="intro login-page">
+	<div class="home">
+		<canvas class="routemap" id="map" aria-hidden="true"></canvas>
+		<header class="topbar">
+			<span class="mark">
+				<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M4 20c5 0 6-12 10-12s5 12 10 12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="20" r="2.2" fill="currentColor"/><circle cx="24" cy="20" r="2.2" class="mark-exit"/></svg>
+				<span>המעבר</span>
+			</span>
+		</header>
+		<main class="hero">
+			<h1 class="headline">
+				<span class="line"><span>מעבר פרטי.</span></span>
+				<span class="line"><span>רק עם סיסמה.</span></span>
+			</h1>
+			<p class="lede">פרוקסי של חבורה אחת. את הסיסמה מקבלים מליווי.</p>
+			<form class="dock" method="post" action="/login">
+				<label class="visually-hidden" for="pw">סיסמה</label>
+				<div class="field">
+					<span class="field-route" aria-hidden="true"></span>
+					<input id="pw" name="password" type="password" autocomplete="current-password" placeholder="סיסמה" required>
+				</div>
+				<button type="submit" class="cta"><span class="cta-label">כניסה</span></button>
+			</form>
+			<p class="error" id="err" role="alert"></p>
+		</main>
+	</div>
+	<script>
+		const e = new URLSearchParams(location.search).get("e");
+		document.getElementById("err").textContent =
+			e === "wrong" ? "הסיסמה לא נכונה. בדקו אותיות גדולות וקטנות ונסו שוב." :
+			e === "wait" ? "יותר מדי ניסיונות. אפשר לנסות שוב בעוד רבע שעה." : "";
+		addEventListener("DOMContentLoaded", () => {
+			createRouteMap(document.getElementById("map"), { labels: false, anchorX: 0.35 });
+			requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("intro")));
+		});
+	</script>
+</body>
+</html>

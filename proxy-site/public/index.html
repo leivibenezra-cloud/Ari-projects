@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="theme-color" content="#04100e">
+	<title>המעבר</title>
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+	<link rel="preload" href="/fonts/frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="/fonts/assistant/assistant-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="/style.css">
+	<script src="/map.js" defer></script>
+	<script src="/scram/scramjet.all.js" defer></script>
+	<script src="/baremux/index.js" defer></script>
+	<script src="/app.js" defer></script>
+</head>
+<body class="intro">
+	<!-- Home -->
+	<div class="home" id="home-view">
+		<canvas class="routemap" id="map" aria-hidden="true"></canvas>
+
+		<header class="topbar">
+			<a class="mark" href="/" aria-label="המעבר, דף הבית">
+				<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M4 20c5 0 6-12 10-12s5 12 10 12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="20" r="2.2" fill="currentColor"/><circle cx="24" cy="20" r="2.2" class="mark-exit"/></svg>
+				<span>המעבר</span>
+			</a>
+			<div class="status" id="status" role="status" aria-live="polite">
+				<span class="led" aria-hidden="true"></span>
+				<span id="status-text">מתחבר</span>
+				<bdi class="mono" id="status-ms"></bdi>
+			</div>
+			<form method="post" action="/logout" class="logout"><button type="submit" class="ghost">התנתקות</button></form>
+		</header>
+
+		<main class="hero">
+			<h1 class="headline">
+				<span class="line"><span>גולשים מכאן.</span></span>
+				<span class="line"><span>מופיעים משם.</span></span>
+			</h1>
+			<p class="lede" id="lede">האתרים שתפתח כאן יראו את השרת של המעבר, לא אותך.</p>
+
+			<form class="dock" id="go" autocomplete="off">
+				<label class="visually-hidden" for="address">כתובת אתר או חיפוש</label>
+				<div class="field">
+					<span class="field-route" aria-hidden="true"></span>
+					<input id="address" type="text" inputmode="url" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="כתובת אתר או חיפוש">
+				</div>
+				<button type="submit" class="cta" id="cta"><span class="cta-label">פתח</span><span class="cta-packet" aria-hidden="true"></span></button>
+			</form>
+			<button type="button" class="again" id="again" hidden></button>
+			<p class="error" id="error" role="alert"></p>
+		</main>
+
+		<section class="instruments reveal" aria-labelledby="h-inst">
+			<h2 id="h-inst" class="section-title">החיבור שלך עכשיו</h2>
+			<dl class="grid">
+				<div class="cell">
+					<dt>כתובת היציאה</dt>
+					<dd>
+						<bdi class="mono big" id="exit-ip">-</bdi>
+						<button type="button" class="copy" id="copy-ip" disabled>העתקה</button>
+					</dd>
+					<p class="hint">זו הכתובת שהאתרים רואים.</p>
+				</div>
+				<div class="cell">
+					<dt>יוצאים מ</dt>
+					<dd><span class="big" id="exit-place">-</span></dd>
+					<p class="hint mono" id="exit-coords"></p>
+				</div>
+				<div class="cell">
+					<dt>השהיה עד השרת</dt>
+					<dd><bdi class="mono big" id="lat-now">-</bdi></dd>
+					<svg class="spark" id="spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="" /></svg>
+				</div>
+				<div class="cell">
+					<dt>הצפנה</dt>
+					<dd><span class="big">בתוך הדפדפן שלך</span></dd>
+					<p class="hint">באתרים עם https, ההצפנה נעשית אצלך. השרת מעביר את המידע ולא יכול לקרוא אותו.</p>
+				</div>
+			</dl>
+		</section>
+
+		<section class="history reveal" aria-labelledby="h-hist">
+			<div class="section-head">
+				<h2 id="h-hist" class="section-title">היסטוריה במכשיר הזה</h2>
+				<button type="button" class="ghost" id="clear" hidden>מחיקת הכול</button>
+			</div>
+			<ol class="rows" id="recent"></ol>
+			<p class="empty" id="recent-empty">עוד לא פתחת כלום. מה שתפתח יופיע כאן, ונשמר רק במכשיר הזה.</p>
+		</section>
+
+		<footer class="foot">
+			<p>פרוקסי פרטי לחברים. כדי להציג מיקום, הכתובת של מי שנכנס נבדקת מול <bdi>ip-api.com</bdi> ולא נשמרת.</p>
+		</footer>
+	</div>
+
+	<!-- Browsing -->
+	<div class="browse" id="browse-view" hidden>
+		<div class="rail" id="rail">
+			<button type="button" class="rail-btn" id="home" aria-label="חזרה לדף הבית">
+				<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 9.5 10 4l6 5.5V16H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+			</button>
+			<button type="button" class="rail-btn" id="back" aria-label="דף קודם">
+				<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
+			<div class="trace" id="trace">
+				<span class="hop" id="hop-you">כאן</span>
+				<span class="wire"><i></i></span>
+				<span class="hop exit" id="hop-exit">יציאה</span>
+				<span class="wire"><i></i></span>
+				<bdi class="hop site mono" id="hop-site"></bdi>
+			</div>
+			<bdi class="rail-ms mono" id="rail-ms"></bdi>
+			<button type="button" class="rail-btn" id="reload" aria-label="טעינה מחדש">
+				<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.8-4.1M15.5 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
+			<div class="loadbar" aria-hidden="true"><i></i></div>
+		</div>
+	</div>
+</body>
+</html>

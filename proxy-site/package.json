@@ -1,0 +1,32 @@
+{
+  "name": "proxy-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Private web proxy for Leivi and friends (Scramjet + Wisp).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "postinstall": "node scripts/precompress.mjs",
+    "build:map": "node scripts/build-map.mjs"
+  },
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@fastify/static": "^9.0.0",
+    "@fontsource-variable/assistant": "^5.3.1",
+    "@fontsource-variable/frank-ruhl-libre": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@mercuryworkshop/bare-mux": "2.1.9",
+    "@mercuryworkshop/libcurl-transport": "^1.5.2",
+    "@mercuryworkshop/scramjet": "1.1.0",
+    "@mercuryworkshop/wisp-js": "^0.4.1",
+    "fastify": "^5.7.4"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}
