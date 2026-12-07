@@ -32,9 +32,10 @@ Full worked example: `examples/aquafun/brief.json`. Its finished result is `aqua
 ## 2. Setup (you, not him)
 
 ```bash
-SK=/home/user/my-proxy/.claude/skills/promo-video
+R=$(ls -d /home/user/ari-projects /home/user/Ari-projects /home/user/my-proxy 2>/dev/null | head -1)   # repo folder (renamed 2026-12-07)
+SK=$R/.claude/skills/promo-video
 bash $SK/scripts/setup.sh                 # pillow, scipy, gradio_client; checks ffmpeg + Hebrew shaping
-WD=/home/user/my-proxy/videos/<short-name>  # one folder per video
+WD=$R/videos/<short-name>  # one folder per video
 mkdir -p $WD/scenes $WD/clips && cp $SK/examples/aquafun/brief.json $WD/brief.json   # then edit it
 ```
 Work-folder layout: `brief.json`, `scenes/s1..sN.png`, `clips/m1..mN.mp4`, optional `audio/`, `tmp/` (scratch, not

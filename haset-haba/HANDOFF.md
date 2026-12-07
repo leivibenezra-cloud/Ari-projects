@@ -9,7 +9,7 @@ something listed there.
   he approved (skill `site-anti-template`).
 - App: "הסט הבא", an Android training app for Leivi's friend Avi (first name only, never the surname: the repo
   is public). Avi gets a weekly Excel plan and a nutrition menu photo from his coach.
-- Code: `leivibenezra-cloud/my-proxy`, branch **`haset-haba-app`**, folder `haset-haba/`. Not merged to main.
+- Code: `leivibenezra-cloud/Ari-projects` (was my-proxy), branch `main`, folder `haset-haba/` (merged from `haset-haba-app` 2026-12-06).
 - Stack: Vite + React 19 + TypeScript, wrapped with Capacitor 7 (`android/`). No backend. Data stays on the phone.
 - iPhone: use the website (below). Old artifact preview: https://claude.ai/artifact/NMzR2Zfchg1Ejq47KfzSEW
   If the link doesn't open for him, send the single-file preview (`npx vite build --mode preview` →
@@ -37,7 +37,7 @@ something listed there.
 - Checks: `npm run check:motivation` (library size, ids, sources, safety rule, no repeats).
 - APK: GitHub workflow `.github/workflows/haset-haba-apk.yml` (repo root) builds a signed release on every push
   touching `haset-haba/` (branches haset-haba-app, main) and publishes a GitHub Release:
-  https://github.com/leivibenezra-cloud/my-proxy/releases/latest
+  https://github.com/leivibenezra-cloud/Ari-projects/releases/latest
 - Signing: permanent key, encrypted at `android/release.keystore.enc` (AES-256, pbkdf2 200k).
   Repository secret `HASET_HABA_SIGNING_KEY` decrypts it and is also the keystore/key password, alias `haset-haba`.
   **Status: Leivi has the password (sent as a file); he had not yet added the secret, so the workflow fails at
