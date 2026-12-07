@@ -6,7 +6,7 @@ export type EventoAdmin = {
   id: string; titulo: string; lugar: string | null; fecha: string; horario: { hora: string; texto: string }[];
   precio: number; edad_min: number; cupo: number | null; cupos_limitados: boolean; nota: string | null;
   telefono: string | null; whatsapp_nombre: string | null; whatsapp: string | null;
-  publicado: boolean; abierto: boolean; inscriptas: number; pagaron: number;
+  publicado: boolean; abierto: boolean; inscriptas: number; pagaron: number; pendientes: number;
 };
 
 type Props = { ev?: EventoAdmin; base?: EventoAdmin; onCancel: () => void; onSaved: (id: string) => void };

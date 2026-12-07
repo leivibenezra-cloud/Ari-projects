@@ -181,7 +181,7 @@ export default function Panel() {
             const f = fecha(e.fecha);
             return (
               <button key={e.id} className="chip ev-tab" aria-pressed={mode !== "nuevo" && sel === e.id} onClick={() => { setSel(e.id); setMode("ver"); }}>
-                <b>{e.titulo}</b><span>{f.dia} {f.mes.slice(0, 3)} · {e.inscriptas}</span>
+                <b>{e.titulo}</b><span>{f.dia} {f.mes.slice(0, 3)} · {e.inscriptas}{e.pendientes > 0 ? ` · ${e.pendientes} fotos nuevas` : ""}</span>
               </button>
             );
           })}
@@ -228,10 +228,70 @@ export default function Panel() {
                 </div>
               </section>
               <Lista key={ev.id} ev={ev} onChange={loadEvs} />
+              <Media key={"m" + ev.id} ev={ev} onChange={loadEvs} />
             </>
           );
         })()}
       </main>
     </div>
+  );
+}
+
+type MediaItem = { id: string; nombre: string; tipo: "foto" | "video"; estado: "pendiente" | "aprobada"; tamano: number; src: string };
+
+function Media({ ev, onChange }: { ev: EventoAdmin; onChange: () => void }) {
+  const [items, setItems] = useState<MediaItem[] | null>(null);
+  const [ver, setVer] = useState<MediaItem | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  const load = useCallback(async () => {
+    const r = await fetch("/api/gestion/media?evento=" + encodeURIComponent(ev.id), { cache: "no-store" });
+    if (r.ok) setItems(await r.json());
+  }, [ev.id]);
+  useEffect(() => { load(); }, [load]);
+  async function act(it: MediaItem, accion: "aprobar" | "borrar") {
+    if (accion === "borrar" && !confirm(`¿Borrar ${it.tipo === "video" ? "este video" : "esta foto"}?`)) return;
+    setItems((xs) => xs && (accion === "borrar" ? xs.filter((x) => x.id !== it.id) : xs.map((x) => (x.id === it.id ? { ...x, estado: "aprobada" } : x))));
+    setVer(null);
+    await fetch("/api/gestion/media", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion, id: it.id }) });
+    onChange();
+  }
+  const link = typeof location !== "undefined" ? `${location.origin}/e/${ev.id}/fotos` : "";
+  const pend = (items ?? []).filter((x) => x.estado === "pendiente");
+  const ok = (items ?? []).filter((x) => x.estado === "aprobada");
+  const grid = (xs: MediaItem[]) => (
+    <div className="media-grid">
+      {xs.map((it) => (
+        <button key={it.id} className="thumb" onClick={() => setVer(it)} aria-label={`${it.tipo === "video" ? "Video" : "Foto"} de ${it.nombre}`}>
+          {it.tipo === "video" ? <video src={it.src + "#t=0.1"} preload="metadata" muted playsInline /> : <img src={it.src} alt="" loading="lazy" decoding="async" />}
+          <span className="thumb-badge">{it.tipo === "video" ? "Video · " : ""}{it.nombre.split(" ")[0]}</span>
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <section aria-label="Fotos y videos" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <h2 className="d" style={{ margin: 0, fontSize: 36, fontWeight: 800 }}>Fotos y videos</h2>
+        {ev.publicado && <button className="chip" onClick={async () => { await navigator.clipboard?.writeText(link); setCopiado(true); }}>{copiado ? "Link copiado" : "Copiar link para las inscriptas"}</button>}
+      </div>
+      <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Las inscriptas suben fotos y videos desde la página del evento. Solo las ven las demás inscriptas, y solo después de que las apruebes.</p>
+      {!items && <p style={{ color: "var(--muted)" }}>Cargando…</p>}
+      {items && items.length === 0 && <div style={{ border: "1.5px dashed rgba(21,22,26,.25)", borderRadius: 28, padding: "36px 24px", textAlign: "center" }}><div className="s" style={{ fontSize: 28 }}>Todavía no subieron nada.</div></div>}
+      {pend.length > 0 && <><h3 className="d" style={{ margin: "8px 0 0", fontSize: 22, fontWeight: 800, color: "var(--orange-text)" }}>Para aprobar ({pend.length})</h3>{grid(pend)}</>}
+      {ok.length > 0 && <><h3 className="d" style={{ margin: "8px 0 0", fontSize: 22, fontWeight: 800 }}>Aprobadas ({ok.length})</h3>{grid(ok)}</>}
+      {ver && (
+        <div className="viewer" role="dialog" aria-modal="true" aria-label="Archivo" onClick={() => setVer(null)}>
+          <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", maxWidth: "100%" }}>
+            {ver.tipo === "video" ? <video src={ver.src} controls autoPlay playsInline className="viewer-media" /> : <img src={ver.src} alt={`Foto de ${ver.nombre}`} className="viewer-media" />}
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, alignItems: "center", color: "var(--paper)", fontSize: 14 }}>
+              <span>{ver.nombre}</span>
+              {ver.estado === "pendiente" && <button className="btn btn-orange" onClick={() => act(ver, "aprobar")} style={{ height: 44, padding: "0 20px" }}>Aprobar</button>}
+              <button className="btn btn-line-light" onClick={() => act(ver, "borrar")} style={{ height: 44, padding: "0 18px" }}><Trash />Borrar</button>
+              <button className="btn btn-line-light" onClick={() => setVer(null)} style={{ height: 44, padding: "0 18px" }}>Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

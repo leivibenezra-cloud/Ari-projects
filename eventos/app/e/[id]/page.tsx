@@ -145,6 +145,16 @@ export default async function Evento({ params }: P) {
         </div>
       </section>
 
+      <section className="wrap" style={{ paddingBottom: "clamp(64px,8vw,112px)" }}>
+        <a href={`/e/${e.id}/fotos`} className="ev-card" style={{ alignItems: "center", justifyContent: "space-between", padding: "clamp(22px,3vw,36px)", gap: 20 }}>
+          <div>
+            <div className="d" style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, lineHeight: 0.95 }}>Fotos <span className="s" style={{ color: "var(--orange-text)" }}>y videos</span></div>
+            <p style={{ margin: "10px 0 0", fontSize: 16, color: "var(--muted)" }}>Solo para las inscriptas: mirá y compartí las fotos y videos del evento.</p>
+          </div>
+          <span className="ev-arrow"><Arrow /></span>
+        </a>
+      </section>
+
       <footer className="foot">
         <div className="wrap" style={{ paddingBlock: "clamp(64px,8vw,112px) 40px" }}>
           <h2 className="d" style={{ margin: "0 0 48px", fontSize: "clamp(56px,9vw,140px)", lineHeight: 0.85, fontWeight: 800 }}>¡LAS<br /><span className="s" style={{ color: "var(--orange-soft)" }}>esperamos!</span></h2>
