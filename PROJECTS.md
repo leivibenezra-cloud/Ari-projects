@@ -16,7 +16,7 @@ Rules for every session: Hebrew replies, phone only, clickable links, never ask 
 | **AQUAFUN** (promo video, finished) | `my-proxy`, folder `aquafun/` | - | - | `aquafun/HANDOFF.md` |
 | **Promo videos** (new ones) | `my-proxy`, folder `videos/<name>/` | - | - | skill `promo-video` |
 | **The proxy** | `my-proxy`, `app.py` | Render service `my-proxy` | - | - |
-| **search-movies** (old Telegram bot, last change 2026-02) | `search-movies` | not deployed | - | `README.md` |
+| **search-movies** (old Telegram bot, last change 2026-02) | `search-movies` | not deployed | - | **Not needed (Leivi, 2026-12-07): to be archived, read-only. Do not work on it.** |
 
 One more small Vercel project exists whose code is only on Vercel (not in GitHub); see Vercel's project list.
 
