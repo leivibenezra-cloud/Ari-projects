@@ -1,6 +1,6 @@
 # Leivi's projects: the map
 
-Updated 2026-12-06. Read this first in any session, then the project's own HANDOFF.
+Updated 2026-12-07. Read this first in any session, then the project's own HANDOFF.
 Rules for every session: Hebrew replies, phone only, clickable links, never ask Leivi to run commands.
 **Never delete a branch, project or database without Leivi's explicit approval of that exact item.**
 
@@ -30,10 +30,9 @@ in `main` unless listed below. They are kept (not deleted) on purpose.
 
 Kept as restore points (EFRA): `live-before-redesign`, `checkpoint-2026-11-16-arch`, `checkpoint-2026-11-19-before-apple`.
 
-Side work not in `main` (waiting for Leivi's decision), as of 2026-12-06:
-- `streaming-platform` `claude/elegant-noether-wclr33`: CinemaOS and VixSrc embed servers.
+Side work not in `main`, as of 2026-12-07:
+- Decided 2026-12-07: CinemaOS/VixSrc servers added to LeiviTOP; Perplexity branch (old site) dropped, branch kept.
 - `streaming-platform` `claude/zen-babbage-v1fv4a`: standalone 3D "Soda" landing page at `/soda/`.
-- `streaming-platform` `claude/perplexity-agent-api-p6o2qb`: Perplexity answers, written for the OLD site (pre-rewrite).
 - `streaming-platform` `claude/tender-thompson-089dc5`: skill `zachdfilms` (already in `my-proxy/.claude/skills`).
 - `streaming-platform` `claude/keen-hamilton-6up9pn`, `claude/kind-wright-w8s5r7`, `claude/zapier-mcp-setup-v5wo4b`:
   one HANDOFF note each (Railway/Vercel e-mails, Watchmen S1E5 link, "build recurring automations in Zapier").
