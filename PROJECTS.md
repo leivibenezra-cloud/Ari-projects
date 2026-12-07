@@ -15,6 +15,7 @@ Rules for every session: Hebrew replies, phone only, clickable links, never ask 
 | **EFRA Hair & Nails** (business site) | `Efra-naylis-and-hair` (private), `main` | Vercel `efra-naylis-and-hair` | Supabase "Efra hair nails" | `docs/HANDOFF_STATUS_HE.md` |
 | **לגדל בחזרה** (site + research assistant) | `Ari-projects`, folder `lagdel-bachazara/` | Vercel `lagdel-bachazara` | none | `lagdel-bachazara/HANDOFF.md` |
 | **הסט הבא** (training app for a friend: website + Android APK) | `Ari-projects`, folder `haset-haba/` | Vercel `haset-haba` (https://haset-haba.vercel.app) | on the phone only | `haset-haba/HANDOFF.md` |
+| **AQUAFUN – inscripción y gestión** (site for Leivi's mother) | `Ari-projects`, folder `eventos/` | Vercel `aquafun-tigre` | Supabase LeiviTOP project, schema `eventos` | `eventos/HANDOFF.md` |
 | **AQUAFUN** (promo video, finished) | `Ari-projects`, folder `aquafun/` | - | - | `aquafun/HANDOFF.md` |
 | **Promo videos** (new ones) | `Ari-projects`, folder `videos/<name>/` | - | - | skill `promo-video` |
 | **The proxy (old)** | `Ari-projects`, `app.py` | Render service `my-proxy` | - | - |
