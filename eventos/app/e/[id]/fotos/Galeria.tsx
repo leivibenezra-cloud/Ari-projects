@@ -90,7 +90,7 @@ export default function Galeria({ evento, carpeta: inicial }: { evento: string; 
 
   if (!ok) {
     return (
-      <form onSubmit={entrar} className="reg-card" style={{ marginTop: 40, maxWidth: 520, display: "flex", flexDirection: "column", gap: 18 }}>
+      <form onSubmit={entrar} className="reg-card" style={{ flex: "none", marginTop: 40, maxWidth: 520, display: "flex", flexDirection: "column", gap: 18 }}>
         <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>Solo para las inscriptas. Entrá con el teléfono con el que te inscribiste.</p>
         <label className="field">Teléfono<input className="input" type="tel" inputMode="tel" autoComplete="tel" value={tel} onChange={(e) => setTel(e.target.value)} /></label>
         {err && <div className="note" style={{ background: "#FFE1D6" }} role="alert">{err}</div>}
@@ -105,7 +105,7 @@ export default function Galeria({ evento, carpeta: inicial }: { evento: string; 
 
   return (
     <div style={{ marginTop: 40, display: "flex", flexDirection: "column", gap: 32 }}>
-      <div className="reg-card" style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
+      <div className="reg-card" style={{ flex: "none", display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
         <h2 className="d" style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>Compartí tus fotos y videos</h2>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: "var(--muted)" }}>Videos de hasta 1 minuto. Solo fotos con recato, de mujeres que estén de acuerdo. Las ve el resto de las inscriptas después de que la organización las aprueba.</p>
         <input ref={input} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { subir(e.target.files); e.target.value = ""; }} />

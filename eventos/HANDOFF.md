@@ -26,9 +26,22 @@ server-side only): `eventos_admin_eventos`, `eventos_admin_guardar`, `eventos_ad
 `eventos_admin_agregar(p_key,p_evento,…)`, `eventos_admin_estado`, `eventos_admin_borrar`.
 Event pages always show "Solo para mujeres" and "Con recato" (Leivi's rule for these events).
 
+## Photos and videos (since 2026-12-07)
+Leivi's choices: only participants of that event see them; the organizer approves each file; videos up to 1 minute.
+- Participant page `/e/<id>/fotos`: she enters the phone she registered with (`eventos_galeria_acceso`, last 10 digits),
+  gets an httpOnly cookie `g-<evento>` (HMAC with EVENTOS_DB_KEY). Upload goes browser → Vercel Blob directly
+  (`@vercel/blob/client` `upload`, token from `/api/galeria/subir`, only into `ev/<evento>/<inscripcion>/`), then
+  `/api/galeria/archivos` registers it (`eventos_media_agregar`, max 40 per person). Photos are shrunk to 2048 px JPEG in
+  the browser; videos over 65 s are refused in the browser; max 250 MB.
+- Storage: Vercel Blob store `ormeir-fotos` (`store_XWei3MGNU5ZX6i1c`, **private**, iad1), env `BLOB_READ_WRITE_TOKEN`.
+  Files are only reachable through 2-hour signed links made on the server (`lib/galeria.ts` `firmar`).
+- Table `eventos.media` (estado pendiente|aprobada). Organizer approves/deletes in `/gestion` → "Fotos y videos"
+  (delete also removes the file from Blob). Hobby Blob has limited free storage (about 1 GB): watch it.
+- Tested live with Node (Chromium in the Claude sandbox can't reach vercel.com/api/blob: ALPN error from the proxy).
+
 ## Env (Vercel)
 `SUPABASE_URL`, `SUPABASE_KEY` (publishable), `EVENTOS_DB_KEY` (secret, its sha256 is in eventos.config),
-`ADMIN_PASSWORD` (secret). Session cookie = HMAC(EVENTOS_DB_KEY, ADMIN_PASSWORD): changing the password logs everyone out.
+`ADMIN_PASSWORD` (secret), `BLOB_READ_WRITE_TOKEN` (set by the Blob store). Session cookie = HMAC(EVENTOS_DB_KEY, ADMIN_PASSWORD): changing the password logs everyone out.
 
 ## Open (waiting for Leivi)
 - Logo (Leivi will upload it): replace `Logo` in `app/icons.tsx`.
