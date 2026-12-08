@@ -42,3 +42,26 @@ Owner's line is filtered by NetSpark (he has the code and can turn it off); NetS
 maavar-proxy.onrender.com. At his request, a second Render service `maavar` (https://maavar.onrender.com,
 same code, branch, env and password) was created so he can test whether a neutral name changes anything.
 Both services auto-deploy from `main`. Delete one only with Leivi's explicit approval.
+
+## 2026-12-08: status for the next session
+- **Live:** https://maavar.onrender.com (the one Leivi uses; NetSpark does not block it) and
+  https://maavar-proxy.onrender.com. Render ids: `maavar` srv-dcba8hu7bikc73d1bis0,
+  `maavar-proxy` srv-dcb7smbrjlhs73cbd55g. Both auto-deploy from `main`.
+- **Password:** set in Render env `PROXY_PASSWORD` on both services (Leivi knows it; never commit it).
+  He cancelled making it ignore case/spaces: do not add that.
+- **YouTube fix (commits ff9fafe, 9132d30):** error was `"...#searching" cannot be parsed as a URL`.
+  The codec `decode` in `public/app.js` now keeps a `#`/`?` tail after the scrambled code. Verified in
+  Chromium: `/scramjet/a3BxdnQyJixpK39ofX12ZmAoZGdkLDt3Zzpl#searching` -> `https://m.youtube.com/?ra=m#searching`
+  (test `scramjet.decodeUrl` with a full URL incl. origin). Public files now max-age 0 and loaded with
+  `?v=3`: **bump `?v=` in index.html and login.html on every change to style.css / map.js / app.js**
+  (iPhone Safari caches hard). If the phone still shows an old error: Settings -> Apps -> Safari ->
+  Advanced -> Website Data -> delete "maavar".
+- **Waiting on Leivi:** whether YouTube + video now play on his iPhone after the refresh.
+- **Open decision: keep it awake** (free Render sleeps after 15 min). Options sent to him, no choice yet:
+  1) Render awake at set hours, e.g. 08:00-02:00 (recommended; free plan = 750 hours/month for the whole
+     workspace, shared with Aribot); 2) Render 24/7 (eats the hours, Aribot may stop at month end);
+  3) Oracle Cloud Always Free (needs his signup with a card). Vercel cannot run it (no websocket/Wisp).
+  Build nothing until he picks.
+- **Open:** keep both Render services or delete `maavar-proxy`: only with his explicit approval.
+- Testing note: this container has no outbound TCP, so local proxy runs show an SSL connect error; test
+  real browsing on the live site.
