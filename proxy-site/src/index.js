@@ -282,7 +282,7 @@ fastify.route({
 		const type = res.headers["content-type"] || "";
 		if (/text\/html/i.test(type)) {
 			res.resume();
-			return reply.redirect("/");
+			return reply.redirect("/#go=" + encodeURIComponent(req.url.slice(10)));
 		}
 		reply.header("Cache-Control", "no-store");
 		if (isPlaylist(type, url) && req.method === "GET") {

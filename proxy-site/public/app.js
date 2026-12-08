@@ -399,6 +399,17 @@ document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
 /* ───── Start ───── */
 renderRecent();
+// A page that tried to open as its own tab arrives here as /#go=<code>: open it inside the frame,
+// and clear the address so the history keeps only our own title and address.
+if (location.hash.startsWith("#go=")) {
+	const code = decodeURIComponent(location.hash.slice(4));
+	history.replaceState(null, "", "/");
+	let target = "";
+	try {
+		target = String(scramjet.decodeUrl(location.origin + "/scramjet/" + code));
+	} catch {}
+	if (/^https?:\/\//.test(target)) open(target);
+}
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("intro")));
 loadStatus();
 setup().catch(() => {});

@@ -65,3 +65,14 @@ Both services auto-deploy from `main`. Delete one only with Leivi's explicit app
 - **Open:** keep both Render services or delete `maavar-proxy`: only with his explicit approval.
 - Testing note: this container has no outbound TCP, so local proxy runs show an SSL connect error; test
   real browsing on the live site.
+
+## 2026-12-08 (2): site names out of Safari history; bunny.net check
+- Pages that try to open as their own tab (new-tab links, pop-ups) loaded the site at the top level, so
+  Safari saved the site's own title (video names) in its history. Now `public/sw.js` answers any top-level
+  navigation to `/scramjet/<code>` with a redirect to `/#go=<code>`; `app.js` clears the address to `/` and
+  opens the page inside the frame. The server fallback does the same for HTML. Tab title stays "המעבר".
+  Checked in Chromium locally. Asset version is now `?v=4`.
+- Sites behind bunny.net Shield ("Hold tight") do not pass in the proxy. Found locally: the challenge's
+  argon2 workers run, but bunny keeps rejecting the answer and loops; Scramjet also lost the cookies of the
+  very first challenge response. Not fixed: further testing meant disguising the test browser, which was
+  refused. On the phone it stalls at "..." (workers never report). Treat as a known limit for now.
