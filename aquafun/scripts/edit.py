@@ -126,15 +126,18 @@ card_items = [
     (plain('Juegos acuáticos de 9:00 a 14:00', 825, 48, (255, 230, 120)), 'slide'),
     (plain('Entrada', 905, 70, (255, 255, 255)), 'pop'),
     (plain('$65.000', 990, 170, (255, 214, 10), stroke=10, sc=(10, 40, 110)), 'pop'),
-    (stick('Solo para mujeres · Con recato', 1225, 56, (255, 255, 255, 240), (10, 60, 150)), 'pop'),
-    (plain('Desde 16 años (menores, con una adulta responsable)', 1360, 34, (255, 255, 255)), 'slide'),
-    (plain('Cupos limitados · Inscripción previa', 1435, 46, (255, 255, 255)), 'slide'),
-    (plain('11 6675 9209', 1495, 80, (255, 255, 255)), 'pop'),
-    (stick('WhatsApp Valeria  11 3563 8662', 1625, 56, (37, 211, 102, 255), (255, 255, 255)), 'pop'),
-    (plain('El maser será para la organización Or Meir', 1785, 36, (255, 255, 255)), 'slide'),
+    (stick('Solo para mujeres · Con recato', 1205, 52, (255, 255, 255, 240), (10, 60, 150)), 'pop'),
+    (plain('Desde 16 años (menores, con una adulta responsable)', 1325, 34, (255, 255, 255)), 'slide'),
+    (plain('Cupos limitados · Inscripción previa', 1380, 42, (255, 255, 255)), 'slide'),
+    (plain('11 6675 9209', 1432, 62, (255, 255, 255)), 'pop'),
+    (stick('WhatsApp Valeria', 1535, 54, (37, 211, 102, 255), (255, 255, 255)), 'pop'),
+    (plain('11 3563 8662', 1655, 135, (255, 255, 255), stroke=10, sc=(18, 140, 70)), 'pop'),
+    (plain('El maser será para la organización Or Meir', 1850, 34, (255, 255, 255)), 'slide'),
 ]
 bsd = layer(lambda im: ImageDraw.Draw(im).text((W - 60, 40), 'B"SD', font=font(B, 44), fill=(255, 255, 255), anchor='ra'))
 final_lay = [script_txt('¡Las', 150, 150, 6), big_txt('ESPERAMOS!', 355, 150)]
+final_wa = [stick('WhatsApp Valeria', 1395, 64, (37, 211, 102, 255), (255, 255, 255), rot=-2),
+            plain('11 3563 8662', 1545, 150, (255, 255, 255), stroke=12, sc=(18, 140, 70))]
 
 total = cfg['total']; N = int(round(total * FPS))
 enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
@@ -172,6 +175,7 @@ for n in range(N):
         canvas = transform(fr[idx], (1.0 + 0.12 * ease_io(k)) * beat_pulse(t), 0.5, 0.72).convert('RGBA')
         veil = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dv = ImageDraw.Draw(veil)
         for yy in range(0, 900, 6): dv.rectangle([0, yy, W, yy + 6], fill=(6, 40, 110, int(150 * (1 - yy / 900))))
+        for yy in range(1250, H, 6): dv.rectangle([0, yy, W, yy + 6], fill=(6, 40, 110, int(170 * min(1, (yy - 1250) / 250))))
         canvas.alpha_composite(veil)
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     if seg.get('bubbles'): draw_bubbles(ov, t, 0.8)
@@ -181,10 +185,12 @@ for n in range(N):
         for c in seg.get('captions', []): pop(canvas, c['lay'], lt - c['at'], c.get('anim', 'pop'))
     elif kind == 'card':
         pop(canvas, bsd, lt, 'pop', wob=False)
-        for j, (lay, an) in enumerate(card_items): pop(canvas, lay, lt - 0.05 - j * BEAT / 2.4, an, wob=(j in (1, 7)))
+        for j, (lay, an) in enumerate(card_items): pop(canvas, lay, lt - 0.05 - j * BEAT / 2.4, an, wob=(j in (1, 7, 13)))
     else:
         pop(canvas, final_lay[0], lt - cfg['final_say'] + 0.05, 'drop')
         pop(canvas, final_lay[1], lt - cfg['final_say'] - 0.12, 'pop')
+        pop(canvas, final_wa[0], lt - cfg['final_say'] - 0.45, 'pop', wob=False)
+        pop(canvas, final_wa[1], lt - cfg['final_say'] - 0.6, 'pop')
         if lt > cfg['final_say'] - 0.2:
             cf = Image.new('RGBA', (W, H), (0, 0, 0, 0)); draw_confetti(cf, lt - cfg['final_say'] + 0.2); canvas.alpha_composite(cf)
     # flash on entering segments

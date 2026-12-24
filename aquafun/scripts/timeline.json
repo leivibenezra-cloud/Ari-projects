@@ -227,17 +227,26 @@
    "captions": [
     {
      "type": "script",
-     "text": "\u00a1Ven\u00ed con",
-     "y": 110,
-     "at": 0.1,
-     "anim": "drop"
+     "text": "\u00a1Ven\u00ed con tu familia y amigas",
+     "y": 70,
+     "at": 0.05,
+     "anim": "drop",
+     "size": 74
+    },
+    {
+     "type": "script",
+     "text": "a pasar un d\u00eda",
+     "y": 185,
+     "at": 0.3,
+     "anim": "slide",
+     "size": 92
     },
     {
      "type": "big",
-     "text": "tu familia!",
-     "y": 290,
-     "at": 0.3,
-     "size": 170
+     "text": "\u00a1INOLVIDABLE!",
+     "y": 360,
+     "at": 0.55,
+     "size": 150
     }
    ]
   },

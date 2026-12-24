@@ -7,9 +7,9 @@ for s in c['segs']:
     if s.get('enter')=='whip': ev.append(('whoosh.wav',max(s['start']-0.12,0),0.35,None))
     if s.get('enter') in('zoom','spin') and s['start']>0: ev.append(('whoosh.wav',max(s['start']-0.15,0),0.25,None))
 card=[s for s in c['segs'] if s['kind']=='card'][0]
-for j in range(14): ev.append(('pop.wav',card['start']+0.05+j*c['beat']/2.4,0.22,None))
+for j in range(15): ev.append(('pop.wav',card['start']+0.05+j*c['beat']/2.4,0.22,None))
 fin=[s for s in c['segs'] if s['kind']=='finale'][0]
-ev.append(('jump.wav',fin['start'],0.35,1.5))
+ev.append(('jump.wav',fin['start'],0.35,1.5)); ev.append(('pop.wav',fin['start']+c['final_say']+0.45,0.3,None)); ev.append(('pop.wav',fin['start']+c['final_say']+0.6,0.3,None))
 inp=['-i',A+'m2_2.wav','-i',A+'kids.wav','-i',A+'pool.wav']
 fc=[f"[0:a]aresample=44100,atrim={c['music_offset']}:{c['music_offset']+D},asetpts=PTS-STARTPTS,afade=t=out:st={D-1.3}:d=1.3,volume=0.55[mus]",
     f"[1:a]aresample=44100,aloop=loop=3:size=441000,atrim=0:{D},afade=t=in:d=0.3,afade=t=out:st={D-1.2}:d=1.2,volume=0.22[kids]",
