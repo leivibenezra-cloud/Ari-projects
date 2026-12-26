@@ -1,0 +1,13 @@
+{
+  "name": "Fotografía Tzivia",
+  "short_name": "Tzivia",
+  "lang": "es-AR",
+  "start_url":"/Ari-projects/fotografia-tzivia/",
+  "display": "browser",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    { "src":"/Ari-projects/fotografia-tzivia/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src":"/Ari-projects/fotografia-tzivia/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,3 @@
+# Sitio sin dominio definitivo: no indexar todavía (ver docs/LANZAMIENTO.md)
+User-agent: *
+Disallow: /
