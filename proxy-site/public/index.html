@@ -9,11 +9,11 @@
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 	<link rel="preload" href="/fonts/frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="/fonts/assistant/assistant-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-	<link rel="stylesheet" href="/style.css?v=4">
-	<script src="/map.js?v=4" defer></script>
+	<link rel="stylesheet" href="/style.css?v=5">
+	<script src="/map.js?v=5" defer></script>
 	<script src="/scram/scramjet.all.js" defer></script>
 	<script src="/baremux/index.js" defer></script>
-	<script src="/app.js?v=4" defer></script>
+	<script src="/app.js?v=5" defer></script>
 </head>
 <body class="intro">
 	<!-- Home -->
@@ -112,6 +112,10 @@
 				<bdi class="hop site mono" id="hop-site"></bdi>
 			</div>
 			<bdi class="rail-ms mono" id="rail-ms"></bdi>
+			<button type="button" class="rail-btn shield" id="shield" aria-pressed="true" aria-label="חוסם פרסומות: פועל">
+				<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.8 4.2 5v4.6c0 3.6 2.5 6.4 5.8 7.6 3.3-1.2 5.8-4 5.8-7.6V5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="shield-slash" d="M4 16 16 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+				<bdi class="shield-count mono" id="shield-count"></bdi>
+			</button>
 			<button type="button" class="rail-btn" id="reload" aria-label="טעינה מחדש">
 				<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.8-4.1M15.5 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 			</button>

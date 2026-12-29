@@ -11,6 +11,7 @@ import fastifyStatic from "@fastify/static";
 import { scramjetPath } from "@mercuryworkshop/scramjet/path";
 import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
 import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
+import { AD_HOSTS, isAdHost } from "./ad-hosts.js";
 
 const PASSWORD = process.env.PROXY_PASSWORD || "";
 if (!PASSWORD) {
@@ -198,6 +199,9 @@ fastify.get("/api/locate", async (req, reply) => {
 		return reply.code(404).send({ error: "lookup" });
 	}
 });
+// The ad list for the service worker (public/sw.js loads it with importScripts). One list, kept in src/ad-hosts.js.
+const adblockScript = `self.MAAVAR_AD_HOSTS = ${JSON.stringify(AD_HOSTS)};\n`;
+fastify.get("/adblock.js", (req, reply) => reply.header("Cache-Control", "no-cache").type("text/javascript; charset=utf-8").send(adblockScript));
 fastify.get("/api/ping", async (req, reply) => reply.header("Cache-Control", "no-store").send({ t: Date.now() }));
 
 // ───── Backup path for media that skips the service worker ─────
@@ -272,6 +276,8 @@ fastify.route({
 	handler: async (req, reply) => {
 		const target = decodeTarget(String(req.params["*"] || "").split("/")[0]);
 		if (!target) return reply.code(400).type("text/plain").send("400");
+		// Ads that reach us here (video ads played by the phone's own player) get nothing.
+		if (isAdHost(target.hostname) && !/(?:^|;\s*)adblock=off(?:;|$)/.test(req.headers.cookie || "")) return reply.code(204).header("Cache-Control", "no-store").send();
 		let up;
 		try {
 			up = await fetchUpstream(target, req);

@@ -91,6 +91,7 @@ function setup() {
 		if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
 			await connection.setTransport("/libcurl/index.mjs", [{ websocket: wisp }]);
 		}
+		await saveAdblock();
 		setState("ready", "מחובר");
 	})();
 	ready.catch(() => {
@@ -99,6 +100,51 @@ function setup() {
 	});
 	return ready;
 }
+
+/* ───── Ad blocking (the work happens in sw.js; this is the switch and the counter) ───── */
+const ADBLOCK_KEY = "maavar.adblock";
+const shield = $("shield");
+let adblockOn = localStorage.getItem(ADBLOCK_KEY) !== "off";
+let adsBlocked = 0;
+function renderShield() {
+	shield.setAttribute("aria-pressed", String(adblockOn));
+	shield.classList.toggle("off", !adblockOn);
+	$("shield-count").textContent = adblockOn && adsBlocked ? (adsBlocked > 99 ? "99+" : String(adsBlocked)) : "";
+	const state = adblockOn ? (adsBlocked ? `פועל, נחסמו ${adsBlocked} פרסומות` : "פועל") : "כבוי";
+	shield.setAttribute("aria-label", `חוסם פרסומות: ${state}`);
+	shield.title = adblockOn ? "חוסם הפרסומות פועל. נגיעה מכבה אותו לאתר שלא עובד טוב." : "חוסם הפרסומות כבוי. נגיעה מפעילה אותו.";
+}
+// The service worker reads the choice from this cache (it cannot see localStorage); the server's
+// media path reads the cookie.
+async function saveAdblock() {
+	try {
+		localStorage.setItem(ADBLOCK_KEY, adblockOn ? "on" : "off");
+	} catch {}
+	document.cookie = `adblock=${adblockOn ? "on" : "off"}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Strict${location.protocol === "https:" ? "; Secure" : ""}`;
+	try {
+		await (await caches.open("maavar-settings")).put("/__adblock", new Response(adblockOn ? "on" : "off"));
+	} catch {}
+	try {
+		const reg = await navigator.serviceWorker?.getRegistration("/");
+		(reg?.active || navigator.serviceWorker?.controller)?.postMessage({ maavar: "adblock", on: adblockOn });
+	} catch {}
+}
+navigator.serviceWorker?.addEventListener("message", (e) => {
+	if (e.data?.maavar !== "ad-blocked" || browseView.hidden) return;
+	adsBlocked++;
+	renderShield();
+});
+shield.addEventListener("click", async () => {
+	adblockOn = !adblockOn;
+	adsBlocked = 0;
+	renderShield();
+	await saveAdblock();
+	if (frame) {
+		loading(true);
+		frame.reload();
+	}
+});
+renderShield();
 
 /* ───── Real numbers: exit address, places, latency ───── */
 async function loadStatus() {
@@ -267,6 +313,8 @@ async function open(url) {
 }
 
 function goHome() {
+	adsBlocked = 0;
+	renderShield();
 	if (frame) {
 		frame.frame.remove();
 		frame = null;
