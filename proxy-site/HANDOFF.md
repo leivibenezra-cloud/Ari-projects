@@ -76,3 +76,21 @@ Both services auto-deploy from `main`. Delete one only with Leivi's explicit app
   argon2 workers run, but bunny keeps rejecting the answer and loops; Scramjet also lost the cookies of the
   very first challenge response. Not fixed: further testing meant disguising the test browser, which was
   refused. On the phone it stalls at "..." (workers never report). Treat as a known limit for now.
+
+## 2026-12-29: ad blocking (Leivi asked "אפשר להוסיף ל-maavar חוסם פרסומות?")
+- List of ad, pop-up and ad-tracking networks: `src/ad-hosts.js` (94 domains, subdomains match too).
+  The server sends it to the service worker as `/adblock.js` (behind the password).
+- `public/sw.js` decodes the real host from every `/scramjet/<code>` request. Ad hosts get an empty answer
+  that fits the request (empty script/css, 1x1 gif, blank page for ad frames, 204 for the rest). A pop-up or
+  pop-under to an ad host gets 204, so it neither opens nor replaces the site in the frame.
+- The server's media path (`/scramjet/*` in `src/index.js`) also answers 204 for ad hosts, unless the
+  cookie `adblock=off` is set.
+- Switch: shield button in the rail (green = on, grey with a slash = off), with a counter of ads stopped
+  on the current visit. Tapping it reloads the page. The choice lives in localStorage `maavar.adblock`,
+  the `maavar-settings` cache (read by the SW), and the `adblock` cookie (read by the server). On by default.
+- Known limits: YouTube's own ads come from youtube.com itself and are not blocked; no element hiding, so
+  an empty ad box can stay on the page. Google's video-ad SDK (imasdk.googleapis.com) is left alone on
+  purpose, because some players do not start without it.
+- Tested here: the SW logic in node (vm with mocks) and the server routes with curl. No browser in this
+  container, so the real check is on the live site.
+- Asset version is now `?v=5`.
