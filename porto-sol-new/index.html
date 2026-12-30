@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1a0f24" />
+  <title>Porto Sol</title>
+  <meta name="robots" content="noindex" />
+  <script>try { delete window.createImageBitmap; window.createImageBitmap = undefined; } catch (e) {} // model textures load as plain images</script>
+  <script>window.__t0 = performance.now();</script>
+  <script type="module" crossorigin src="./assets/main-JFVUup5E.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
+  <link rel="modulepreload" crossorigin href="./assets/meshopt_decoder.module-B-SE3s9C.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-IlXtsTNV.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="boot">
+    <div class="boot-title">Porto Sol</div>
+    <div id="boot-msg">טוען…</div>
+    <button id="boot-send" hidden>שלח דוח ל-Claude</button>
+    <button id="boot-copy" hidden>העתק דוח</button>
+    <div id="boot-sent"></div>
+    <textarea id="boot-text" class="rep" readonly hidden></textarea>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="stick"><div id="knob"></div></div>
+  <button id="btn-jump" aria-label="קפיצה">⤒</button>
+  <button id="btn-run" aria-label="ריצה">⇧</button>
+  <button id="btn-car" aria-label="היכנס לרכב" hidden>היכנס</button>
+  <!-- Combat (Stage A1): src/combat/combat.ts shows these on foot -->
+  <button id="btn-atk" aria-label="תקיפה (החזק למכה חזקה)" hidden>👊</button>
+  <button id="btn-blk" aria-label="הגנה (החזק)" hidden><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3 L27 7 V15 C27 22 22 27 16 29 C10 27 5 22 5 15 V7 Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg></button>
+  <button id="btn-dodge" aria-label="התחמקות" hidden><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M24 22 A9 9 0 1 1 22 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M22 3 V10 H15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="btn-wpn" aria-label="החלף למחבט" hidden>ידיים</button>
+  <!-- Guns (Stage A2): src/combat/guns.ts -->
+  <button id="btn-ammo" aria-label="טעינה מחדש" hidden></button>
+  <div id="xhair" aria-hidden="true"><i></i></div>
+  <div id="hitmark" aria-hidden="true"></div>
+  <div id="gun-toast" role="status" hidden></div>
+  <div id="fight-hud" hidden><div class="hp"><i id="hp-fill"></i></div><div class="ar" hidden><i id="armor-fill"></i></div><button id="btn-fight-exit" aria-label="סיום קרב">סיום קרב</button></div>
+  <div id="npc-hp" hidden><i></i></div>
+  <div id="hurt-vignette"></div>
+  <div id="car-hud" hidden><span id="car-speed">0</span><small>קמ״ש</small><div class="dmg"><i id="car-dmg"></i></div></div>
+
+  <!-- Diagnostics: tap the badge to open -->
+  <button id="diag-badge" aria-label="הגדרות ואבחון">⚙ -- FPS</button>
+  <div id="diag" hidden>
+    <div class="diag-head">
+      <b>הגדרות ואבחון</b>
+      <button id="diag-close" aria-label="סגור">✕</button>
+    </div>
+    <div id="settings"></div>
+    <details id="diag-more"><summary>נתוני אבחון</summary><pre id="diag-text"></pre></details>
+    <div class="diag-row">
+      <span>רינדור:</span>
+      <button data-r="webgl">WebGL</button>
+      <button data-r="webgpu">WebGPU</button>
+      <button data-r="webgpu-gl">WebGPU→GL</button>
+    </div>
+    <div class="diag-row">
+      <span>בדיקות:</span>
+      <button id="run-bench">מבחן 60 שנ׳</button>
+      <button id="run-soak">מבחן ממושך 30 דק׳</button>
+    </div>
+    <div class="diag-row">
+      <button id="diag-copy">העתק דוח</button>
+      <button id="diag-send">שלח דוח ל-Claude</button>
+    </div>
+    <div id="diag-status"></div>
+    <textarea id="diag-box" class="rep" readonly hidden></textarea>
+  </div>
+
+</body>
+</html>
