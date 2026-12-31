@@ -11,14 +11,20 @@
   <meta name="robots" content="noindex" />
   <script>try { delete window.createImageBitmap; window.createImageBitmap = undefined; } catch (e) {} // model textures load as plain images</script>
   <script>window.__t0 = performance.now();</script>
-  <script type="module" crossorigin src="./assets/main-JFVUup5E.js"></script>
+  <script type="module" crossorigin src="./assets/main-XD8Q-8UC.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
   <link rel="modulepreload" crossorigin href="./assets/meshopt_decoder.module-B-SE3s9C.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-IlXtsTNV.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-BxeNVCgM.css">
 </head>
 <body>
   <canvas id="c"></canvas>
 
+  <div id="stopped" role="alertdialog" aria-labelledby="stopped-title" hidden>
+    <div class="boot-title" id="stopped-title">המשחק נעצר</div>
+    <div id="stopped-msg"></div>
+    <button id="stopped-go" class="start-btn">המשך לשחק</button>
+    <button id="stopped-send" class="start-btn">שלח דוח ל-Claude</button>
+  </div>
   <div id="boot">
     <div class="boot-title">Porto Sol</div>
     <div id="boot-msg">טוען…</div>
